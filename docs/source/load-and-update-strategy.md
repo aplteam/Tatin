@@ -294,14 +294,14 @@ Consider, say, these packages (dependencies indented):
       group-Zoo-1.0.0
 
 Minimal version selection (MVS) means both `Foo` and `Boo` use `Zoo` 1.1.0 when loaded.
-What happens if you remove `Boo`?
+What happens if you remove `Foo`?
 
 One could argue either:
 
 1.  `Zoo-1.1.0` should survive this and still be used
 1.  a package not required anywhere shouldn’t be used
 
-A full implementation of MVS requires (1).
+However, a full implementation of MVS requires the first option.
 For now, Tatin uses (2) as a more pragmatic approach.
 
 It is not obvious what is best here.
@@ -326,3 +326,4 @@ performs some health checks, and if all is well, recreates the build list.
 Sometimes you might need to downgrade, for example from a version you find buggy, to an older version known to work.
 
 Tatin does not offer help here; you need to do this yourself.
+

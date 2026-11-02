@@ -16,6 +16,13 @@ For a complete list of fixes, added features, etc. see [Tatin on GitHub](https:/
  
 ---
 
+## v0.128.2 ⋄ 2026-11-02
+
+* Bug fixes
+  * When a dependency tree required two versions of the same major version of a package, the better one was established 
+   by comparing the version numbers character by character. 
+   That made 4.9.0 better than 4.10.0, and a beta better than the release it led up to.
+
 ## v0.128.1 ⋄ 2026-10-25
 
 * The configuration page and the dependencies page of a release are no longer indexed by search engines: they carry "noindex" rather than a canonical link naming the package page, which search engines ignored. Both pages stay reachable and linked.
@@ -500,6 +507,7 @@ No breaking changes, no user actions required.
 ## v0.96.0 ⋄ 2023-05-18
 
 No breaking changes, no user actions required.
+
 
 
 

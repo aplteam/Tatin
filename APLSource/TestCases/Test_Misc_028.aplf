@@ -1,0 +1,12 @@
+ r←Test_Misc_028(stopFlag batchFlag);⎕TRAP;tree;survivors
+⍝ `Prune` must prefer a release over the beta that led up to it
+ ⎕TRAP←(999 'C' '. ⍝ Deliberate error')(0 'N')
+ r←T._Failed
+
+ tree←##.Client.CreateTree ⎕NS''
+ tree.Data←↑(0 'aplteam-goo-1.2.0-beta1' 'https://tatin.dev/')(0 'aplteam-goo-1.2.0' 'https://tatin.dev/')
+ survivors←##.Client.Prune tree
+ →T.PassesIf(,⊂'aplteam-goo-1.2.0')≡survivors[;2]
+
+ r←T._OK
+⍝Done

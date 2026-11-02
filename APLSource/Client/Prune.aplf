@@ -2,8 +2,18 @@
 ⍝ Make sure that for every {packageName}-{majorNo} only the best version survives.
      TREE←⍵
      0=≢TREE.Data:TREE.Data
-     minorPatch←{⍵/⍨⌽2>+\'.'=⌽⍵}¨TREE.{Data[;∆packageID]}⍬
-     TREE.Data←TREE.Data[⍒minorPatch;]                                  ⍝ Firstly, sort by by minor-patch
+     ids←TREE.{Data[;∆packageID]}⍬
+⍝ A folder that is not a package leaves the package ID empty, and the comparator below insists
+⍝ on a version number. Nothing to choose between in that case anyway.
+     ~∨/'.'∘∊¨ids:TREE.Data[⍒TREE.{Data[;∆principal]}⍬;]
+⍝ A version number must be compared part by part rather than character by character, or 4.9.0
+⍝ comes out as the better one of 4.9.0 and 4.10.0. `SortIndexForPackageIDs` does that and puts
+⍝ the best one last. It removes the beta part before it compares, so a beta and the release it
+⍝ leads up to look identical to it: ordering the betas first settles that pair in favour of the
+⍝ release, which is what `IsLaterThan` says about it as well.
+     order←⍒Reg.HasBetaPart ids
+     order←order[⌽Reg.SortIndexForPackageIDs ids[order]]
+     TREE.Data←TREE.Data[order;]                                        ⍝ Firstly, sort by version, best first
      major←{{⍵↑⍨¯1+⍵⍳'.'}⍵↓⍨⍵⍳'-'}¨TREE.{Data[;∆packageID]}⍬
      ind←⍋major
      TREE.Data←TREE.Data[ind;]                                          ⍝ Secondly, sort by major

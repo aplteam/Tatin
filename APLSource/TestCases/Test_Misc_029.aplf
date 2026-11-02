@@ -1,0 +1,15 @@
+ r←Test_Misc_029(stopFlag batchFlag);⎕TRAP;ns
+⍝ `TakeBestVersion2` must prefer a release over the beta that led up to it, whatever the order
+ ⎕TRAP←(999 'C' '. ⍝ Deliberate error')(0 'N')
+ r←T._Failed
+
+ ns←⎕NS''
+ ns.principal←0 0
+ ns.url←'u' 'u'
+ ns.packageID←'aplteam-goo-1.2.0' 'aplteam-goo-1.2.0-beta1'
+ →T.PassesIf(,⊂'aplteam-goo-1.2.0')≡(##.Client.TakeBestVersion2 ns)[;2]
+ ns.packageID←'aplteam-goo-1.2.0-beta1' 'aplteam-goo-1.2.0'
+ →T.PassesIf(,⊂'aplteam-goo-1.2.0')≡(##.Client.TakeBestVersion2 ns)[;2]
+
+ r←T._OK
+⍝Done

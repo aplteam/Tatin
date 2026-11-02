@@ -1,0 +1,22 @@
+ r←Test_Misc_032(stopFlag batchFlag);⎕TRAP;tree
+⍝ `CheckForCompetingBetas` must stay quiet when the version chosen is not a beta after all
+ ⎕TRAP←(999 'C' '. ⍝ Deliberate error')(0 'N')
+ r←T._Failed
+
+⍝ The release of that very version is there, so it wins and the two betas never compete
+ tree←##.Client.CreateTree ⎕NS''
+ tree.Data←↑(0 'aplteam-goo-1.1.1-beta-1' 'u')(0 'aplteam-goo-1.1.1-beta-2' 'u')(0 'aplteam-goo-1.1.1' 'u')
+ →T.PassesIf(,⊂'aplteam-goo-1.1.1')≡(##.Client.Prune tree)[;2]
+
+⍝ A later release of the same major version wins as well
+ tree←##.Client.CreateTree ⎕NS''
+ tree.Data←↑(0 'aplteam-goo-1.1.1-beta-1' 'u')(0 'aplteam-goo-1.1.1-beta-2' 'u')(0 'aplteam-goo-1.1.2' 'u')
+ →T.PassesIf(,⊂'aplteam-goo-1.1.2')≡(##.Client.Prune tree)[;2]
+
+⍝ A single beta is no competition at all
+ tree←##.Client.CreateTree ⎕NS''
+ tree.Data←↑(0 'aplteam-goo-1.1.1-beta-1' 'u')(0 'aplteam-goo-1.1.0' 'u')
+ →T.PassesIf(,⊂'aplteam-goo-1.1.1-beta-1')≡(##.Client.Prune tree)[;2]
+
+ r←T._OK
+⍝Done

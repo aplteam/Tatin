@@ -1,0 +1,25 @@
+ {r}←survivors CheckForCompetingBetas candidates;betas;id;sameVersion;competitors;msg
+⍝ Throws an error when one of `survivors` is a beta version while `candidates` holds another
+⍝ beta of the very same version number.
+⍝ `survivors` are the package IDs that won their major version line, `candidates` all the IDs
+⍝ they were chosen from; see `Prune` and `TakeBestVersion2`.
+⍝ The beta part of a version number carries no order: "1.1.1-feature" is neither better nor
+⍝ worse than "1.1.1-foo", and `IsLaterThan` says as much by denying that either one is later
+⍝ than the other. Which of the two survives would therefore be decided by the order they
+⍝ happen to arrive in, and that may well differ from one run to the next, so Tatin refuses
+⍝ rather than picking one of them.
+⍝ Publishing dates do settle the question, the later one being the better one, but neither a
+⍝ dependency tree nor a build list carries them; see `InjectPublishingDate`.
+ r←0
+ betas←(Reg.HasBetaPart survivors)/survivors
+ :For id :In betas
+     sameVersion←(Reg.RemoveBetaPart candidates)∊⊂Reg.RemoveBetaPart id
+     competitors←∪(sameVersion∧Reg.HasBetaPart candidates)/candidates
+     :If 1<≢competitors
+         msg←'Refused: ',(Reg.RemoveBetaPart id),' is required as more than one beta version, and'
+         msg,←' which of them is the better one cannot be established:'
+         msg,←⊃,/{CR,'  ',⍵}¨competitors
+         msg,←CR,'Ask for one of them in particular.'
+         msg Assert 0
+     :EndIf
+ :EndFor

@@ -1,0 +1,29 @@
+ r←Test_Misc_031(stopFlag batchFlag);⎕TRAP;tree;ns;qdmx
+⍝ Two different beta versions of one version number must be refused; see `CheckForCompetingBetas`
+ ⎕TRAP←(999 'C' '. ⍝ Deliberate error')(0 'N')
+ r←T._Failed
+
+ tree←##.Client.CreateTree ⎕NS''
+ tree.Data←↑(0 'aplteam-goo-1.1.1-beta-1' 'u')(0 'aplteam-goo-1.1.1-beta-2' 'u')
+ :Trap Reg.ErrorNo
+     {}##.Client.Prune tree
+     →T.FailsIf 1
+ :Else
+     qdmx←⎕DMX
+     →T.PassesIf∨/'is required as more than one beta version'⍥qdmx.EM
+ :EndTrap
+
+ ns←⎕NS''
+ ns.principal←0 0
+ ns.url←'u' 'u'
+ ns.packageID←'aplteam-goo-1.1.1-beta-1' 'aplteam-goo-1.1.1-beta-2'
+ :Trap Reg.ErrorNo
+     {}##.Client.TakeBestVersion2 ns
+     →T.FailsIf 1
+ :Else
+     qdmx←⎕DMX
+     →T.PassesIf∨/'is required as more than one beta version'⍥qdmx.EM
+ :EndTrap
+
+ r←T._OK
+⍝Done

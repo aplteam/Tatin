@@ -1,6 +1,9 @@
- r←OnStart server;path
+ r←OnStart server;path;index;folder
  r←0
- #.Tatin.Registry.Index.Compile G.RegistryPath
+ index←#.Tatin.Registry.Index.Compile G.RegistryPath
+ :For folder :In index.skipped
+     LogError'Not a package, ignored because it holds no apl-package.json: ',folder
+ :EndFor
  ∆SHUTDOWN←0
  ∆README_TID←¯1                     ⍝ No README thread running; see OnHouseKeeping
  ∆INDEXNOW_TID←¯1                   ⍝ ... nor an IndexNow one

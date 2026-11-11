@@ -39,6 +39,9 @@ For a complete list of fixes, added features, etc. see [Tatin on GitHub](https:/
     and leave a folder without its "apl-package.json" behind. The package folder is now
     renamed first, which either works or changes nothing, and removed afterwards, read-only
     files included. Should anything be left behind, it is logged.
+  * A folder in a server's Registry without an "apl-package.json" made the server fail on
+    start and on most requests. Such a folder is not a package; it is now ignored, and
+    reported in the log when the server starts.
 
 ## v0.128.1 ⋄ 2026-10-25
 

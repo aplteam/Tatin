@@ -1,7 +1,12 @@
  list←{appendPublishingDate}GetAllPackages registryPath;list2;deprecated
 ⍝ Return names of all folders in `registryPath` that are valid package IDs INCLUDING deprecated packages
+⍝ A folder without an "apl-package.json" is not a package (a half-deleted one, for example) and is
+⍝ left out: reading its publishing date would fail. `Index.Compile` reports such folders.
  appendPublishingDate←{0<⎕NC ⍵:⍎⍵ ⋄ 0}'appendPublishingDate'
  list←F.ListDirs registryPath                       ⍝ All folder name
+ :If 0<≢list
+     list←(F.IsFile list,¨⊂'/',CFG_Name)/list       ⍝ Only folders that hold a package config file
+ :EndIf
  list←{⊃,/1↓⎕NPARTS ⍵}¨list                         ⍝ Remove path: we only need the package IDs
  list←(2≤list+.=¨'-')/list                          ⍝ Package IDs carry at least two hyphens
  list←list[⍋⎕C list]                                ⍝ Only Windows guarantees a sorted list, and Windows and Linux sort differently!

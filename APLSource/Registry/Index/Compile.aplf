@@ -1,4 +1,4 @@
- {ref}←Compile path;packageList;index;cfgFiles;descs;tags;cfgData;ind;index2;deprecated;deprecated_;osList;os_lin;os_mac;os_win;UC
+ {ref}←Compile path;packageList;index;cfgFiles;descs;tags;cfgData;ind;index2;deprecated;deprecated_;osList;os_lin;os_mac;os_win;UC;bool
 ⍝ (Re)-builds the index for the registry pointed to by `path`.
 ⍝ Writes several files:
 ⍝ * {path}/tatin_index.txt contains a simple string with all package folder names, including deprecated packages
@@ -10,14 +10,23 @@
 ⍝   within a major version only the last version, if that is deprecated
 ⍝ More stuff might be added later.
 ⍝ Returns a reference to a namspace that holds veriables with these pieces of information.
+⍝ It also holds `skipped`: the folders that were left out because they hold no
+⍝ "apl-package.json". Such a folder is not a package, a half-deleted one for example, and
+⍝ including it would break everything that reads the configuration of each package.
  ref←⎕NS''
+ ref.skipped←''
  :Hold 'INDEX'
-     :If 0<≢packageList←##.F.ListDirs path
+     packageList←##.F.ListDirs path
+     :If 0<≢packageList
+         bool←##.F.IsFile packageList,¨⊂'/apl-package.json'
+         ref.skipped←(~bool)/packageList
+         packageList←bool/packageList
+     :EndIf
+     :If 0<≢packageList
          packageList←##.InjectPublishingDate packageList
          packageList←packageList[##.SortIndexForPackageIDs packageList;1]
          index←{⍵↑⍨1+-⌊/(⌽⍵)⍳'/\'}¨packageList
          cfgFiles←packageList,¨⊂'/apl-package.json'
-         cfgFiles←(##.F.IsFile cfgFiles)/cfgFiles                       ⍝ Should only happen in case one is tracing through test cases
          cfgData←{(##.GetPackageConfigFileAsNS ⍵)}¨cfgFiles
          cfgData←PolishCfgData cfgData
          (descs tags os_lin os_mac os_win)←↓⍉↑cfgData.(description tags os_lin os_mac os_win)

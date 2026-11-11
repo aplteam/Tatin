@@ -1,4 +1,4 @@
- response←DeletePackages request;b;deletePolicy;msg;msgs;noOfFailures;noOfOkay;okay;packageID;packageIDs;rc;regPath;statusCodes;⎕TRAP;packageID_
+ response←DeletePackages request;b;deletePolicy;msg;msgs;noOfFailures;noOfOkay;okay;packageID;packageIDs;rc;regPath;statusCodes;⎕TRAP;packageID_;leftover
 ⍝ Delete one or more packages.\\
 ⍝ Whether deleting a package is an option is determined by the INI setting [CONFIG]DeletePackages
 ⍝ which is returned by `GetDeletePolicy` as a text vector.
@@ -20,7 +20,11 @@
          :Else
              :If 'JustBetas'≢deletePolicy
              :OrIf Reg.IsBeta packageID_
-                 :If 0=≢msg←Reg.DeletePackage regPath,packageID_
+                 (msg leftover)←Reg.DeletePackage regPath,packageID_
+                 :If 0<≢leftover
+                     LogError'Package ',packageID_,' was deleted, but its folder could not be removed completely: ',leftover
+                 :EndIf
+                 :If 0=≢msg
                      statusCodes,←200
                      msgs,←⊂''
                  :Else

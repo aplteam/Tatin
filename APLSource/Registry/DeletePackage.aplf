@@ -1,8 +1,28 @@
- msg←DeletePackage packagePath;msg;rc;en
-⍝ Existence of the folder `packagePath` must be checked beforehand
- msg←''
- (rc en msg)←F.RmDir packagePath
- :If 0≠rc
-     msg,←'; RC=',⍕en
+ (msg leftover)←DeletePackage packagePath;parts;timestamp;trashPath;qdmx
+⍝ Deletes the package folder `packagePath`, whose existence must be checked beforehand.
+⍝ Returns two text vectors:
+⍝ * `msg` is empty when the package was deleted, and says why it was not otherwise
+⍝ * `leftover` is empty unless the package was deleted but its folder could not be removed
+⍝   completely; it is then the path of whatever was left behind
+⍝ The folder is renamed first and removed afterwards. A rename either works or changes
+⍝ nothing: when a file in the folder is in use it fails, and the package stays intact.
+⍝ Removing a folder deletes file by file and may stop half-way, and a package that lost its
+⍝ "apl-package.json" that way used to break compiling the index, and with it the start of
+⍝ the server.
+⍝ The new name starts with "_deleted_", which no package ID does, and carries a timestamp so
+⍝ that it cannot clash with the remains of an earlier attempt. `RmDirByForce` deals with
+⍝ read-only files, which `RmDir` cannot delete.
+ msg←leftover←''
+ parts←⎕NPARTS packagePath
+ timestamp←,'ZI4,ZI2,ZI2,ZI2,ZI2,ZI2,ZI3'⎕FMT 1 7⍴⎕TS
+ trashPath←(1⊃parts),'_deleted_',(⊃,/1↓parts),'_',timestamp
+ :Trap 19 22
+     trashPath ⎕NMOVE packagePath
+ :Else
+     qdmx←⎕DMX
+     msg←qdmx.EM,'; RC=',(⍕qdmx.EN),'; ',3⊃qdmx.OSError
+ :EndTrap
+ :If 0=≢msg
+ :AndIf 0≠⊃F.RmDirByForce trashPath
+     leftover←trashPath
  :EndIf
-⍝Done

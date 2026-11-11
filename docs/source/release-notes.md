@@ -16,7 +16,7 @@ For a complete list of fixes, added features, etc. see [Tatin on GitHub](https:/
  
 ---
 
-## v0.128.2 ⋄ 2026-11-10
+## v0.128.2 ⋄ 2026-11-11
 
 * Bug fixes
   * When a dependency tree required two versions of the same major version of a package,
@@ -35,6 +35,10 @@ For a complete list of fixes, added features, etc. see [Tatin on GitHub](https:/
     page. It now gets the error page, which names what was asked for.
   * A request for a path under "/v1/" that does not exist was answered with a 400 ("Invalid
     Request"), as if the request itself were malformed. It is now answered with a 404.
+  * Deleting a package on a server could stop half-way, for example at a read-only file,
+    and leave a folder without its "apl-package.json" behind. The package folder is now
+    renamed first, which either works or changes nothing, and removed afterwards, read-only
+    files included. Should anything be left behind, it is logged.
 
 ## v0.128.1 ⋄ 2026-10-25
 
@@ -166,5 +170,6 @@ This is a server-only release, the client has not changed.
   Note also that every page carries a title of its own now. Until this version all pages of a Registry shared one and the same title, which left anybody looking at a column of identical search results with no way of telling them apart.
 
 * URLs pointing to a help page that does not exist anymore are now correctly answered by a 301 (Redirect),
+
 
 

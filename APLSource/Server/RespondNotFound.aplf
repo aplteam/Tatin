@@ -1,0 +1,15 @@
+ response←request RespondNotFound packageID
+⍝ Answers a request for something this registry does not have with a 404.
+⍝ A browser gets the designed error page, naming `packageID` when it is not empty.
+⍝ Anything else, a Tatin client for one, gets the status code and no content: a client
+⍝ looks at the status code only.
+⍝ `packageID` comes straight from the URL, so it is escaped before it goes into the page.
+ :If (⊂'text/html')∊request.Accept.MediaRange
+     :If 0=≢packageID
+         response←request RespondWithHTML 404 'Not found'
+     :Else
+         response←request RespondWithHTML 404 'Not found'('There is no package "',(EscapeSpecialChars packageID),'" on this registry.')
+     :EndIf
+ :Else
+     response←request Respond 404 0
+ :EndIf

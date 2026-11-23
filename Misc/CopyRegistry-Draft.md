@@ -9,7 +9,7 @@
 
 2024-07-01
 
-:This is a re-write with significant changes after the implementation of a rough prototype.
+This is a re-write with significant changes after the implementation of a rough prototype.
 
 2024-07-01
 
@@ -28,7 +28,7 @@ In both cases, copying the data from https://tatin.dev to a local disk makes sen
 `CopyRegistry` requires a Tatin server to run on the "from" Registry but not on the "to" Registry. When a Tatin server manages the "to" Registry, you are advised to pause it during the execution of `CopyRegistry`.
 `CopyRegistry` copies just packages but no meta data.
 
-Note that dependencies are always copied as well in case the number of packages to be copied is reduced in any way excepts when `-noDeps` is specified.
+Note that dependencies are always copied as well in case the number of packages to be copied is reduced in any way except when `-noDeps` is specified.
 
 ## Syntax
 
@@ -168,6 +168,7 @@ However, it should be noted that the concept of a superuser is sooner or later v
 1. In a first step the user command and the API function will be implemented.
 
 2. The REST command "SYNC" and its associated enhancement of the authorization concept is only going to be implemented when really needed, and after Dyalog gives the okay.
+
 
 
 

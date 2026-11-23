@@ -1,4 +1,4 @@
- {r}←{noQLX}Make batchFlag;C;CFG;CT;F;P;P_;activateFilename;buff;commitFlag;file1;file2;list;parms;path;q;question;ts1;ts2;versionOfAPL
+ {r}←{noQLX}Make batchFlag;C;CFG;CT;F;P;P_;activateFilename;buff;commitFlag;file1;file2;list;parms;path;q;question;ts1;ts2;versionOfAPL;sep
 ⍝ This function will start two APL sessions in succession in order to open the Tatin
 ⍝ project and then execute first `MakeClient` (which does bump the build number) and then,
 ⍝ in the second session, `MakeServer`, which does *not* bump the build number.
@@ -11,16 +11,17 @@
 ⍝ for the Client and the Server; useful for debugging.
  r←⍬
  Assert(⊂batchFlag)∊0 1
+ sep←⎕UCS 13
  'Currently we build on Windows only, sorry'Assert ##.Registry.IsWindows
  versionOfAPL←'18.2'
  CT←##.Client.CommTools
  :If ~batchFlag
  :AndIf 0=1 CT.YesOrNo'Create Tatin with version ',versionOfAPL,' ?'
-     ⍞←'Cancelled by user',⎕UCS 10 ⋄ →0
+     ⍞←'Cancelled by user',sep ⋄ →0
  :EndIf
  F←##.FilesAndDirs ⋄ C←##.Client ⋄ CFG←##.CiderConfig ⋄ F.APLTreeUtils2←##.APLTreeUtils2
  {}F.Cd CFG.HOME
- {}{⍞←⍵ ⋄ ⍞←⎕UCS 10}⍣(~batchFlag)⊣'   Current dir is now: ',CFG.HOME
+ {}{⍞←⍵ ⋄ ⍞←sep}⍣(~batchFlag)⊣'   Current dir is now: ',CFG.HOME
  'Check current directory'Assert{'Tatin'≡⊃¯1↑(~⍵∊'/\')⊆⍵}1⊃1 ⎕NPARTS''
  noQLX←{0<⎕NC ⍵:⍎⍵ ⋄ 0}'noQLX'
  commitFlag←0
@@ -29,7 +30,7 @@
      :If 0<≢buff←⎕SE.APLGit2.Status'#.Tatin'
          :If 0<+/~({⊃,/1↓⎕NPARTS ⍵}¨buff[;2])∊,⊂'History.apla'
          :AndIf 0=1 CT.YesOrNo'The working area is dirty - continue anyway?'
-             ⍞←'Cancelled by user',⎕UCS 10 ⋄ →0
+             ⍞←'Cancelled by user',sep ⋄ →0
          :EndIf
      :EndIf
      ##.Registry.⎕ED⍠('EditName' 'Allow')⊢'Version'
@@ -43,8 +44,8 @@
  :AndIf ≢/{⊃⎕NGET ⍵ 0}¨file1 file2                          ⍝ Are the two not identical ?
      (ts1 ts2)←{¯1 1 ⎕DT⊂⊃⊃('type' 3)F.Dir ⍵}¨file1 file2
      :If ts2<ts1
-         q←'The Tatin user command script in',⎕UCS 13
-         q,←path,⎕UCS 13
+         q←'The Tatin user command script in',sep
+         q,←path,sep
          q,←' appears to be newer than the one in the project - copy?'
          :If 1 C.YesOrNo q
              file2 ⎕NCOPY⍠('IfExists' 'Replace')⊣file1
@@ -72,7 +73,7 @@
  parms.SessionFile←1
  parms.WindowsStyle←'Normal'
  parms.Wait←0
- {}{⍞←⍵ ⋄ ⍞←⎕UCS 10}⍣(~batchFlag)⊣'   Process started for "making" the Tatin Client...'
+ {}{⍞←⍵ ⋄ ⍞←sep}⍣(~batchFlag)⊣'   Process started for "making" the Tatin Client...'
  P_←P.New parms
  {⍵.HasExited:shy←0 ⋄ _←⎕DL 0.2 ⋄ ∇ ⍵}P_
  'The process exited with an error code'Assert 0=P_.Proc.ExitCode
@@ -89,11 +90,11 @@
  parms.Wait←0
  parms.SessionFile←1
  parms.WindowsStyle←'Normal'
- {}{⍞←⍵ ⋄ ⍞←⎕UCS 10}⍣(~batchFlag)⊣'   Process started for "making" the Tatin Server...'
+ {}{⍞←⍵ ⋄ ⍞←sep}⍣(~batchFlag)⊣'   Process started for "making" the Tatin Server...'
  P_←P.New parms
  {⍵.HasExited:shy←0 ⋄ _←⎕DL 0.2 ⋄ ∇ ⍵}P_
  'The process exited with an error code'Assert 0=P_.Proc.ExitCode
- {}{⍞←⍵ ⋄ ⍞←⎕UCS 10}⍣(~batchFlag)⊣'   The final steps, putting it all together...'
+ {}{⍞←⍵ ⋄ ⍞←sep}⍣(~batchFlag)⊣'   The final steps, putting it all together...'
  CopyActivateUserCommandIntoProject ⍬
  HandleRunFunction ⍬
  HandleActivateUserCommand ⍬
@@ -101,7 +102,7 @@
  {}⎕SE.Link.Refresh'#.Tatin'
  :If ~batchFlag
      :If 1 CT.YesOrNo'Would you like to install the freshly created new version?'
-         ⍞←(1 #.Tatin.Admin.InstallTatin 1),⎕UCS 10
+         ⍞←(1 #.Tatin.Admin.InstallTatin 1),sep
      :EndIf
      activateFilename←##.Client.GetMyUCMDsFolder'/activate.dyalog'
      :If 0=⎕NEXISTS activateFilename
@@ -113,15 +114,17 @@
  :EndIf
  :If #.Tatin.Registry.Version≢⎕SE.Tatin.Version
      ⎕SE.⎕EX¨'Tatin' '_Tatin'
-     ⍞←'*** New version ',({(2⊃⍵),' from ',(3⊃⍵)}##.Registry.Version),' created, but version in ⎕SE is not up-to-date anymore, please restart Dyalog',⎕UCS 10
+     ⍞←(⎕PW-1)⍴'-'
+     ⍞←'*** New version ',({(2⊃⍵),' from ',(3⊃⍵)}##.Registry.Version),' created, but version in ⎕SE is not up-to-date anymore, please restart Dyalog',sep
+     0 0⍴⍞,⍞←'Press <enter> to continue',sep
  :Else
      #.Tatin.Registry ⎕SE.Link.Fix⊃⎕NGET(CFG.HOME,'/APLSource/Registry/Version.aplf')1  ⍝ Because building the Client changes the build number
-     {}{⍞←⍵ ⋄ ⍞←⎕UCS 10}⍣(~batchFlag)⊣'*** Done'
+     {}{⍞←⍵ ⋄ ⍞←sep}⍣(~batchFlag)⊣'*** Done'
  :EndIf
  :If commitFlag
  :AndIf {⍵≡{⍵↑⍨¯1+⍵⍳'-'}⍵}{⍵↑⍨¯1+⍵⍳'+'}2⊃#.Tatin.Registry.Version
-     question←1↓⊃,/(⎕UCS 13),¨↓↑⎕SE.APLGit2.Status'#.Tatin'
-     :If 1 CT.YesOrNo question,(⎕UCS 13),'---> Commit as "Make"?'
+     question←1↓⊃,/sep,¨↓↑⎕SE.APLGit2.Status'#.Tatin'
+     :If 1 CT.YesOrNo question,sep,'---> Commit as "Make"?'
          '#.Tatin'⎕SE.APLGit2.Add'.'
          ⎕←'<Make>'⎕SE.APLGit2.Commit'#.Tatin'
      :EndIf

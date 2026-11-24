@@ -1,10 +1,17 @@
- {r}←{signal}Process parms;crash;filename;qdmx;TRAP;⎕IO;⎕ML
-⍝ `⎕OFF`s in runtime or if `enforceOff` is 1.\\
-⍝ In case you need to save the name of the error WS you must specify a parameter space. `HandleError` will
-⍝ inject a variable `∆ERROR_WS` into the parameter space.\\
+ {r}←{signal}Process parms;crash;filename;qdmx;TRAP;full;note;⎕IO;⎕ML
+⍝ Records the error that is pending (see `⎕DMX`): log entry, Windows event, error WS, component file, custom
+⍝ function and HTML page, as far as the parameters ask for them.\\
+⍝ After that it signals `signal` if that is not 0; otherwise it `⎕OFF`s if `off` is 1, but only in a runtime or
+⍝ with `enforceOff` 1; otherwise it returns. See "Carrying on after an error" in the documentation.\\
+⍝ `parms` is a parameter space as created by `CreateParms`: either a reference or its fully qualified name, which
+⍝ is what `SetTrap` puts into `⎕TRAP`. An empty vector stands for the defaults, and so does a name that does
+⍝ not exist (any more).\\
+⍝ `Process` adds variables to the parameter space. Among them are `crashFilename` and `∆ERROR_WS`: both hold the
+⍝ name of the crash files without an extension, whether or not the files were written.\\
 ⍝ Unless `trapInternalErrors` is 0, all actions `Process` will execute are performed under error trapping,
 ⍝ so it should never fail.\\
-⍝ `signal`: if specified this overwrites `parms.signal`; this is for test cases only.
+⍝ `signal`: if specified this overwrites `parms.signal`, and it stays overwritten; this is for test cases only.\\
+⍝ Returns an empty vector as a shy result.
  r←⍬
  TRAP←⎕TRAP                                     ⍝ Before any :Trap of ours: inside one, ⎕TRAP reports that :Trap
  :Hold 'HandleError.Process'
@@ -19,38 +26,46 @@
      :OrIf 0=≢parms
          parms←CreateParms
      :EndIf
+     parms←ApplyDefaults parms                  ⍝ A parameter space of an earlier version lacks the newer parameters
      :If 0<⎕NC'signal'
          parms.signal←signal
      :EndIf
      parms.(LastError LastErrorNumber)←qdmx.(DM EN)
      parms.(EN ENX EM Message)←qdmx.(EN ENX EM Message)
+     parms.problems←0⍴⊂''                       ⍝ What goes wrong in here; see `AddProblem`
      :Trap parms.trapInternalErrors/0 1000      ⍝ Make sure that it does not crash itself
-         CheckErrorFolder parms
+         parms←CheckErrorFolder parms
          crash←CreateCrashNamespace parms TRAP qdmx
          filename←CreateFilename parms.errorFolder crash
          parms.∆ERROR_WS←filename
          parms.crashFilename←filename
-         {}{0 ⎕TKILL ⍵}⍣parms.killThreads⊣⎕TNUMS~⎕TID ⍝ Try to kill all threads but itself and the main thread
-         WriteHtmlFile parms crash filename
-         WriteToLogFile parms
-         ⎕DL 0.2
-         crash←SaveErrorWorkspace filename parms crash
-         SaveCrash filename crash parms
-         WriteToWindowsEvents parms crash
-         ExecuteCustomFns parms
+         ⍝ Kill all threads but itself and the main thread - but not in development unless `enforceOff` is 1:
+         ⍝ there the session's own threads (Link, Cider, Tatin...) would be killed as well
+         {}{0 ⎕TKILL ⍵}⍣(parms.killThreads∧(~APLTreeUtils2.IsDevelopment)∨parms.enforceOff)⊣⎕TNUMS~⎕TID
+         (parms full note)←StormGuard parms qdmx       ⍝ `full` is 1 unless the storm guard holds the rest back
+         parms←note WriteToLogFile parms
+         parms←(note full)WriteToWindowsEvents parms crash ⍝ Both records before ⎕SAVE, the step most likely to fail badly
+         :If full
+             ⎕DL 0.2
+             crash←SaveErrorWorkspace filename parms crash
+             crash.Problems←parms.problems
+             crash←SaveCrash filename crash parms
+             parms←ExecuteCustomFns parms
+             WriteHtmlFile parms crash filename
+         :EndIf
      :EndTrap
      ⍝ Outside the :Trap: whatever went wrong above, this must still happen
      :If 0≠parms.signal
          ⎕SIGNAL parms.signal
      :ElseIf parms.off
          :If APLTreeUtils2.IsDevelopment∧0=parms.enforceOff
-             PrintErrorToSession 1⊃parms.LastError
+             PrintErrorToSession⊃parms.LastError,⊂'' ⍝ `LastError` is empty when no error was pending
          :Else
              ⎕OFF parms.returnCode
          :EndIf
      :Else
          :If APLTreeUtils2.IsDevelopment∧0=parms.enforceOff
-             PrintErrorToSession 1⊃parms.LastError
+             PrintErrorToSession⊃parms.LastError,⊂'' ⍝ `LastError` is empty when no error was pending
          :EndIf
      :EndIf
  :EndHold

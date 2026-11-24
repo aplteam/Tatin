@@ -2,6 +2,7 @@
      ⍺←1
      bookmarkMayStartWithDigit←⍺
      txt←⍵
+     ~∨/']('⍷txt:txt                        ⍝ Nothing to do (the common case): spare the code mask
      mask←~GetMaskForCode txt
      ⍬≡on←mask IsolateLink txt:txt
      txt←on⌽txt
@@ -13,10 +14,12 @@
      linkDef←A.DMB ReplaceQTC_byBlank linkDef
      mask←~GetMaskForCode linkDef
      linkDef←ReplaceDoubleSmartQuotes linkDef mask
-     sa←GetSpecialAttributes⌽{'{'∊⍵:{⍵↑⍨⍵⍳'{'}{⍵↓⍨¯1+⍵⍳'}'}⍵ ⋄ ''}⌽mask/linkDef   ⍝ Because special attributes for a link follow straight after the link
+     body←¯1↓linkDef                                         ⍝ Without the closing ")"
+     open←1+(≢body)-(⌽body)⍳'{'                              ⍝ The last "{"
+     hasSA←('}'=¯1↑A.DTB body)∧open>(']('⍷linkDef)⍳1         ⍝ Special attributes must be the last thing in the link target
+     sa←GetSpecialAttributes A.DTB hasSA/(open-1)↓body
+     linkDef←(1+hasSA)⊃linkDef((A.DTB(open-1)↑body),')')         ⍝ Drop the special attributes
      txt←off↓txt
-     mask←⌽~GetMaskForCode linkDef
-     linkDef←⌽mask{'{'∊⍺/⍵:')',(⍵↓⍨(⍺\⍺/⍵)⍳'{') ⋄ ⍵}⌽linkDef                ⍝ Drop the special attribute but leave any code alone
      (url title)←GetUrlAndTitleFromLink linkDef
      poundFlag←⊃'#'=1⍴url
      mask←~GetMaskForCode linkDef
@@ -27,9 +30,9 @@
      linkText{0=≢⍺~' ':⍵ ⋄ ⍺}←poundFlag↓url
      tag←'a href="',({'#'=1⍴⍵:LowercaseID ⍵ ⋄ ⍵}url),'"'  ⍝ Make internal (bookmark) links lowercase unless supressed
      tag,←(~poundFlag)/' class="',((1+'mailto'{⍺≡(≢⍺)↑⍵}url)⊃'external_link' 'mailto_link'),'"'
-     tag,←AddBookmarkClassName⍣poundFlag⊣sa
+     tag,←'bookmark_link'∘AddClassName⍣poundFlag⊣sa
      tag,←((~poundFlag)∧0≠≢title)/' title="',title,'"'
      insert←tag Tag linkText
      txt←(-on)⌽insert,txt
-     ∇ txt
+     bookmarkMayStartWithDigit ∇ txt                         ⍝ Pass it on: the default would apply to all but the first link
  }

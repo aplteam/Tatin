@@ -1,7 +1,6 @@
  r←{opCode}EscapeSpecialChars tx;b;b1;b2;b3;buff;ignore;replaceBy;replace
 ⍝ ⍵ is typically a line of a Markdown document.
 ⍝ Code is **not** masked here: we need to exchange "<>&" even in code.
-⍝ See `EscapeSpecialCharsOutsideCode` if you don't want this to happen.
 ⍝ However, don't touch anything between "" inside <> (attribute definitions).
 ⍝ ⍺ may be 1 or 2 and defaults to 1; that means that "<<" remains untouched.
 ⍝ If ⍺ is 2 (typically ⍵ is nothing but code) then "&<>" are all converted.
@@ -33,7 +32,7 @@
          replace←''
          replace,←⊂'(?<!\\)&'                   ⍝ Not "\&" ?
          replace,←⊂'<[a-zA-Z][a-zA-Z0-9]*>'     ⍝ Opening tags pure
-         replace,←⊂'<[a-zA-Z][a-zA-Z0-9]* .+>'  ⍝ Opening tags with attributes
+         replace,←⊂'<[a-zA-Z][a-zA-Z0-9]*\s[^<>]*>'  ⍝ Opening tags with attributes (no "<" in between: "a<b ... <a href>" is not a tag)
          replace,←⊂'</[a-zA-Z][a-zA-Z0-9]*>'    ⍝ Closing tags
          replace,←⊂,'<'
          replace,←⊂,'>'

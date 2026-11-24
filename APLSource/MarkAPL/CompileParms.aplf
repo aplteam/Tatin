@@ -1,8 +1,9 @@
  parms←CompileParms parms
  :If 0=≢parms
      parms←CreateParms
+ :Else
+     parms←⎕NS parms                    ⍝ Work on a copy: the caller's namespace must stay untouched
  :EndIf
- parms←EstablishDefaultHomeFolder parms
  :If ⎕NULL≡parms.cssURL
      parms.cssURL←'file://',F.NormalizePath({0=≢⍵:'.',⍵ ⋄ ⍵}parms.homeFolder),'/Files/'
  :EndIf

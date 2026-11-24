@@ -1,4 +1,4 @@
- r←ns CreateTOC def;lastLevel;level;caption;id;no;bf;nf;co;ff
+ r←ns CreateTOC def;level;caption;id;no;bf;nf;stack;ff
 ⍝ def:
 ⍝ [;1] level
 ⍝ [;2] caption
@@ -12,29 +12,29 @@
  r,←⊂''
  r,←⊂'<div class="toc-container">'
  r,←⊂'<ul id="toc-list"',(ns.parms.javaScript/' class="print"'),'>'
- lastLevel←⊃⊃def
  bf←(,0)≢,ns.parms.bookmarkLink        ⍝ Bookmark flag
  nf←(,0)≢,ns.parms.numberHeaders       ⍝ Numbered flag
- co←1                                  ⍝ Count opened lists
+ stack←,⌊/def[;1]                      ⍝ Levels of all open lists; #toc-list holds the shallowest level
  ff←1                                  ⍝ "First" flag
  :For (level caption no id) :In ↓def
-     :If lastLevel<level
-         r,←⊂'<ul>'
-         co+←1
-     :ElseIf lastLevel>level
-         ((≢r)⊃r),←'</li>'
-         r,←(lastLevel-level)⍴⊂'</ul>',(co>1)/'</li>'
-         co-←lastLevel-level
-     :ElseIf lastLevel=level
-     :AndIf ~ff
-         ((≢r)⊃r),←'</li>'
+     :If ~ff
+         :If level>⊃⌽stack                 ⍝ Deeper: one nested list, no matter how many levels are skipped
+             r,←⊂'<ul>'
+             stack,←level
+         :Else
+             ((≢r)⊃r),←'</li>'
+             :While 1<≢stack                         ⍝ Close lists until the entry fits under its parent
+             :AndIf level≤stack[¯1+≢stack]
+                 r,←⊂'</ul></li>'
+                 stack←¯1↓stack
+             :EndWhile
+         :EndIf
      :EndIf
      caption←⊃ns ProcessInlineMarkUp caption
      r,←⊂'<li class="toc-entry toc-h',(⍕level),'"><a href="#',(LowercaseID id),'">',caption,'</a>'
-     lastLevel←level
      ff←0
  :EndFor
- r,←(0⌈co-1)⍴⊂'</li></ul></li>'
+ r,←(¯1+≢stack)⍴⊂'</li></ul></li>'
  r,←⊂'</ul>'
  r,←⊂'</div>'
  r,←⊂'</nav>'

@@ -23,11 +23,17 @@
              (b v)←⎕VFI value
              :If ∧/b
                  value←{1=≢⍵:⍬⍴⍵ ⋄ ⍵}v
+             :ElseIf (⊂key)∊allowed
+             :AndIf 2|⎕DR CreateParms⍎key                           ⍝ Odd ⎕DR: the default is numeric, so the value must be too
+                 ns.report,←⊂'Parameter value definition for line ',(⍕⊃i),' is invalid',('⍝'∊value)/' (comments are not allowed)'
+                 :Return
              :EndIf
          :EndIf
      :EndIf
-     ns.embeddedParms⍪←key value
-     ⍎'ns.parms.',key,'←value'
+     ns.embeddedParms⍪←key value                                    ⍝ Invalid names are reported by the caller
+     :If (⊂key)∊allowed                                             ⍝ Never execute a name nobody checked
+         ⍎'ns.parms.',key,'←value'
+     :EndIf
  :Else
      ns.report,←⊂'Parameter definition on line ',(⍕i),' is invalid'
  :EndIf

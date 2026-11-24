@@ -1,4 +1,4 @@
- txt←ProcessAsterisks txt_;noOf;bool;ind;start;end;txt2
+ txt←ProcessAsterisks txt_;noOf;bool;ind;start;end;txt2;mask
 ⍝ Takes a string and marks up everything between * and * as <em>
 ⍝ except when it...
 ⍝ * occurs within a word
@@ -6,12 +6,14 @@
 ⍝ * has a white-space char to the right of any opening marker
 ⍝ * has a white-space char to the left of any closing marker
 ⍝ Call this **after** having called ProcessDoubleAsterisks
+ txt←txt_
+ →(~'*'∊txt_)/0                         ⍝ Nothing to do (the common case): spare the code mask
  txt2←txt←'  ',txt_,'  '
  txt2←'\\\*'⎕R'⌹⌹'⍠('Mode' 'D')⊣txt2
  ((GetMaskForCode txt2)/txt2)←' '
  :If 0<+/bool←'*'=txt2
  :AndIf 1<+/bool
- :AndIf 0<+/bool∧bool\~∧/⍉txt2[¯1 1∘.+⍸bool]∊AllWhiteSpaceChars
+ :AndIf 0<+/bool←bool∧bool\~∧/⍉txt2[¯1 1∘.+⍸bool]∊AllWhiteSpaceChars  ⍝ Drop markers surrounded by white space
  :AndIf 0<+/bool∧bool\∧/⍉txt2[¯1 1∘.+⍸bool]≠'*'
      mask←GetMaskForCode txt
      bool∧←~mask

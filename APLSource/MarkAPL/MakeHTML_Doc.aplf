@@ -2,6 +2,7 @@
 ⍝ Takes HTML, typically created by calling `Process`, and makes it a fully fledged document by adding
 ⍝ <body>, <head> -- with <title> -- and <html> including the DocType. By default CSS is injected as well.
  :Access Public Shared
+ parms←⎕NS parms                        ⍝ Work on a copy: the caller's namespace must stay untouched
  r←⊂'<!DOCTYPE html>'
  r,←⊂'<html',((0≠≢parms.lang)/' lang="',(parms.lang~'"'),'"'),(parms.smoothScrolling/' style="scroll-behavior:smooth" '),'>'
  r,←⊂'<head>'
@@ -21,7 +22,6 @@
      :EndIf
  :EndIf
  r,←⊂'<title>',parms.title,'</title>'
- parms←EstablishDefaultHomeFolder parms
  :If 0=parms.noCSS
      :If ⎕NULL≡parms.cssURL
          parms.cssURL←({0=≢⍵:'.',⍵ ⋄ ⍵}parms.homeFolder),'/Files/'

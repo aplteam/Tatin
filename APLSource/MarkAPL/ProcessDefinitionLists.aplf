@@ -2,7 +2,7 @@
  r←0
  :If 1<≢ns.markdown                                ⍝ A definitions has at least two lines
  :AndIf 1≤ScanForPara ns                           ⍝ Exactly one line for a term but there might be no empty line after it.
- :AndIf 0≠≢'^\s{0,3}:\s'⎕S 0⊣⊃(+/∧\1↓ns.emptyLines)↓1↓ns.markdown  ⍝ Is there ": " in the first non-empty line?
+ :AndIf 0≠≢'^\s{0,3}:\s'⎕S 0⊣⊃ns.markdown[(≢ns.markdown)⌊1+(1↓ns.emptyLines)⍳0]  ⍝ Is there ": " in the first non-empty line?
      noOf←(≢ns.markdown)⌊(1 1⍷ns.emptyLines)⍳1     ⍝ Maximum number of lines until the last `:` of this definition list
      colons←': '∘≡¨2↑¨noOf↑ns.leadingChars         ⍝ Where are any leading colons followed by a space?
      total←0

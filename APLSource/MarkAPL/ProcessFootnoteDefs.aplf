@@ -1,6 +1,9 @@
  r←ProcessFootnoteDefs ns;b1;noOf;b2;def;id
  r←0
- :If 0≠≢'^\[\^[A-Za-z0-9_⍙∆]*\]:'⎕S 0⊣⊃ns.markdown       ⍝ Find identifiers
+ :If '[^]:'≡4↑⊃ns.markdown                                  ⍝ An empty id cannot be referenced: rejected
+     ns.report,←⊂'Invalid footnote definition on line ',(⍕ns.parms.lineNumberOffset+⊃ns.lineNumbers),': the id is empty'
+ :EndIf
+ :If 0≠≢'^\[\^[A-Za-z0-9_⍙∆]+\]:'⎕S 0⊣⊃ns.markdown       ⍝ Find identifiers
      noOf←ScanForPara ns
      noOf←1⍳⍨'[^'∘≡¨2↑¨(noOf-1)↑1↓ns.markdown
      b1←'  '∘≡¨2↑¨noOf↓ns.markdown

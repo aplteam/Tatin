@@ -5,13 +5,14 @@
      :If 0≠≢'^⍎⍎[#_A-Za-z∆⍙].*⍎⍎$'⎕S 0⍠('Greedy' 0)⊣⊃ns.markdown ⍝  Does the line call an embedded function but nothing else?
      :AndIf 3=⎕NC{⍵↑⍨¯1+⌊/⍵⍳'⍎ '''}2↓⊃ns.markdown
          (html isHtmlBlock)←ns ProcessFunctionCalls⊃ns.markdown
-     :AndIf 0≠≢html
-         :If 0=isHtmlBlock
-             :If {~'<'∊⍵:1 ⋄ (⊂'> '~⍨⍵↑⍨⌊/⍵⍳'> ')∊¯1↓¨HtmlBlockTags}html
-                 html←'<p>'∘,¨(,⊆html),¨⊂'</p>'
+         :If 0≠≢html                                   ⍝ An empty result produces nothing: the line is done anyway,
+             :If 0=isHtmlBlock                         ⍝ it must not be treated as a paragraph (that would call the function again)
+                 :If {~'<'∊⍵:1 ⋄ (⊂'> '~⍨⍵↑⍨⌊/⍵⍳'> ')∊¯1↓¨HtmlBlockTags}html
+                     html←'<p>'∘,¨(,⊆html),¨⊂'</p>'
+                 :EndIf
              :EndIf
+             ns.html,←,⊆html
          :EndIf
-         ns.html,←,⊆html
          ns←Drop ns
      :Else
          :If ProcessEmeddedHTML ns

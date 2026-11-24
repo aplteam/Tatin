@@ -8,7 +8,7 @@ ns←CalculateHeaderNumbers ns;nos;current;level;lastLevel;i;bool;headers
  :If ∧/bool←CheckHeaders ns
      bool←ns.headers[;1]∊{1=≢⍵:⍳⍵ ⋄ ⍵}ns.parms.numberHeaders
      :If 0≠≢headers←bool⌿ns.headers
-         headers[;1]-←(⊃headers)-1
+         headers[;1]-←(⌊/headers[;1])-1          ⍝ The first header is not necessarily the shallowest
          nos←(⊃≢headers)⍴0
          lastLevel←1
          :For i :In ⍳⊃≢headers

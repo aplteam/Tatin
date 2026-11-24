@@ -4,11 +4,12 @@
  ⍝ Note that this function escapes any of `_`, `__`, `*`, `**`, `~~`.
      txt←⍵
      ~∧/'<>'∊txt:txt
-     head←(¯1+txt⍳'<')↑txt
-     txt←(≢head)↓txt
      mask←~GetMaskForCode txt
-     bool←'<'=mask\mask/txt
-     0=+/bool:head,txt
+     bool←'<'=mask\mask/txt                     ⍝ "<" outside code only
+     0=+/bool:txt
+     head←(¯1+bool⍳1)↑txt                       ⍝ Everything up to the first "<" that is not code
+     txt←(≢head)↓txt
+     bool←(≢head)↓bool
      txt2←(1+bool)⊆txt
      txt3←ProcessAutomaticLinks_¨txt2
      head,⊃,/txt3

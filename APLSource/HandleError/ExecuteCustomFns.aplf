@@ -1,4 +1,7 @@
- ExecuteCustomFns parms;fns
+ parms←ExecuteCustomFns parms;fns;qdmx
+⍝ Calls the custom function, if there is one, with `parms` as its argument.\\
+⍝ A custom function that fails or cannot be found is recorded as a problem; see `AddProblem`.\\
+⍝ Returns `parms`.
  :If 0≠≢parms.customFns
      :Trap (parms.trapInternalErrors)/0
          :If '.'∊parms.customFns
@@ -7,11 +10,12 @@
              :If ⍬≢parms.customFnsParent
                  fns←parms.customFnsParent⍎parms.customFns
              :Else
-                 'Cannot find the custom function'⎕SIGNAL 6
+                 'Cannot find the custom function'{⍺ ⎕SIGNAL ⍵}6 ⍝ A dfn, so that our own :Trap catches it
              :EndIf
          :EndIf
          fns parms
      :Else
-        ⍝ Useful to realize in the tracer that something went wrong
+         qdmx←⎕DMX
+         parms←('customFns failed: ',⍕2↑qdmx.DM)AddProblem parms
      :EndTrap
  :EndIf

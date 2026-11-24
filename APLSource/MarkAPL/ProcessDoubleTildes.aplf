@@ -8,10 +8,12 @@
  :AndIf 0<+/bool1←bool∧bool\~txt[¯1+ind]∊'\~'
  :AndIf 0<+/bool2←bool∧bool\~txt[ind+≢'~~']∊'~\'
  :AndIf 0<+/bool←bool1∧bool2
+     bool∧←bool\~∧/⍉txt[¯1 2∘.+⍸bool]∊AllWhiteSpaceChars    ⍝ Markers surrounded by white space are not markup
      mask←GetMaskForCode txt
-     bool∧←~mask
+     bool∧←~mask∨MaskTagAttrs txt                            ⍝ Neither code nor tag attributes (URLs)
  :AndIf 0≠≢ind←⍸bool
  :AndIf 0≠≢ind←((txt 2∘NotWithinWord¨ind))/ind
+ :AndIf 0≠≢ind←(-2|≢ind)↓ind                                ⍝ An unpaired last marker is not markup
      start←((≢ind)⍴1 0)/ind
      end←((≢ind)⍴0 1)/ind
      txt[start]←⊂'<del>'

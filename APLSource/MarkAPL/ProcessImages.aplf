@@ -1,9 +1,13 @@
  ProcessImages←{
      txt←⍵
+     ~∨/'!['⍷txt:txt                        ⍝ Nothing to do (the common case): spare the code mask
      mask←~GetMaskForCode txt
      0=≢i1←¯1+⍸mask∧'!['⍷txt:txt
      i1←⊃i1
      '![CDATA['{⍺≡(≢⍺)↑⍵}i1↓txt:txt        ⍝ Invalid <![CDATA[ section (probably missing empty lines)
+     rest←i1↓txt
+     close←rest⍳']'
+     ('('≠⊃close↓rest)∨∨/'!['⍷2↓close↑rest:((i1+2)↑txt),∇(i1+2)↓txt   ⍝ Not "![…](" (or another "![" inside): not an image
      txt←i1⌽txt
      alt←2↓¯1↓{⍵↑⍨⍵⍳']'}txt
      txt←{⍵↓⍨⍵⍳']'}txt

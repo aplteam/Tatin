@@ -2,8 +2,9 @@
  r←0
  :If '*['≡2⍴⊃ns.leadingChars
      r←1
-     :If 0≠≢'\*\[[\p{L} \/\+-_=&]*\]:'⎕S 0⊣⊃ns.markdown      ⍝ Find identifiers
-         (abbr comment)←¯1 0↓¨':'A.Split 2↓⊃ns.markdown
+     :If 0≠≢'\*\[[\p{L}\p{N} \/+\-_=&.]*\]:'⎕S 0⊣⊃ns.markdown  ⍝ Find identifiers
+         def←2↓⊃ns.markdown
+         (abbr comment)←def{(⍵↑⍺)((⍵+2)↓⍺)}¯1+⊃⍸']:'⍷def    ⍝ The comment may contain ":"
          (abbr comment)←A.DLB∘A.DTB¨abbr comment
          ns.abbreviations⍪←abbr comment
      :Else

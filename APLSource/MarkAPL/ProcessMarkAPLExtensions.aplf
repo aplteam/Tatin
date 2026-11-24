@@ -5,7 +5,10 @@
      noOfLines←+/∧\~ns.emptyLines
      list←noOfLines↑ns.markdown
      (b1 b2)←{b1←'!> '∘≡¨⍵ ⋄ b2←'=> '∘≡¨⍵ ⋄ b1 b2}3↑¨list
+ :AndIf ⊃b1                                     ⍝ A collapsible must start with "!> "
  :AndIf 1≤+/b2
+     noOfLines←+/∧\b1∨b2                        ⍝ Lines with neither "!> " nor "=> " do not belong to it
+     (list b1 b2)←noOfLines↑¨list b1 b2
      :If 1=+/b1
          ⍝ It's a single collapsible
          b←b1∨b2
@@ -28,7 +31,7 @@
          html,←⊂'</summary>'
          html,←⊂'<div class="collapsible-content">'
          html,←⊂'<hr>'
-         html,←1⊃ConvertMarkdown2HTML list2
+         html,←1⊃ns.parms ConvertMarkdown2HTML list2
          html,←⊂'</div>'
          html,←⊂'</details>'
          html,←⊂'</div>'
@@ -57,7 +60,7 @@
              html,←⊂'</summary>'
              html,←⊂'<div class="accordion-content">'
              html,←⊂'<hr>'
-             html,←1⊃ConvertMarkdown2HTML list2
+             html,←1⊃ns.parms ConvertMarkdown2HTML list2
              html,←⊂'</div>'
              html,←⊂'</details>'
              html,←⊂'</div>'

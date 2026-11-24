@@ -5,7 +5,7 @@
  cells←SplitTableRowButMaskCode¨{(⊂specialAttrs DropSpecialAttributes⊃⍵),1↓⍵}ns.noOf↑ns.markdown
  cells←{A.DLB∘A.DTB ⍵}¨¨cells
  cells←ns{⍺ CheckOddNumberOfDoubleQuotes ⍵'header'}¨¨cells
- hasFooter←'='∧.={2≥≢⍵:0 ⋄ ∊(¯1+≢⍵)⊃⍵}cells
+ hasFooter←{2≥≢⍵:0 ⋄ IsFooterSeparator(¯1+≢⍵)⊃⍵}cells
  align←('left' 'right')[1+{∧/⊃⎕VFI∊' ',¨⍵}¨↓⍉↑hasFooter{1=⍺:1↓¯2⌽⍵ ⋄ ⍵}cells]
  :If {(∧/⍵∊' -:')∧('-'∊⍵)}↑,/1⊃cells
      cells←1↓cells

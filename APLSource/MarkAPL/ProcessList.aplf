@@ -6,7 +6,8 @@
 ⍝ * Lists may contain independent paragrahs; their level is defined by indenting.
 ⍝ * MarkAPL allows lazy indenting: if a list item spans over several lines only the first
 ⍝   line must be indented properly. All other lines may or may not be indented.
-⍝ * A single backslash at the end of an item are interpreted as "inject <br> here".
+⍝ * A single backslash at the end of a line is interpreted as "inject <br> here", except at the
+⍝   end of an item, where it is dropped.
  :If 0=ns.noOf←IdentifyListItems ns
      r←0
  :Else
@@ -26,7 +27,7 @@
     ⍝ The latter is needed in order to identify the level of paragraphs and code blocks within a list.
      levels←+/∧\' '=⊃bl
      indendations←GetLengthOfLeadingWhitespacePlusListMarker⊃bl
-     lastType←⊃A.DLB⊃bl
+     lastType←,⊃A.DLB⊃bl                   ⍝ One list marker per level
      :Repeat
          drop←1
          i←i+1
@@ -54,11 +55,11 @@
              :AndIf (¯1↑lastType){~⍺∊'+-*':~⍵∊⎕D ⋄ ⍺≠⍵}⊃A.DLB⊃bl
                  html,←⊂'</',(¯1↑type),'l>'
                  ((≢type)⊃type)←(1+(⊃i⊃ns.leadingChars)∊'*+-')⌷'ou'
-                 lastType,←⊃A.DLB⊃bl
+                 ((≢lastType)⊃lastType)←⊃A.DLB⊃bl           ⍝ Same level: replace, don't add
                  :If 'u'=¯1↑type
                      html,←⊂'<ul>'
                  :Else
-                     startAt←{⍵↑⍨¯1+⍵⍳'.'}A.DLB⊃bl
+                     startAt←{⍵↑⍨¯1+⌊/⍵⍳'.)'}A.DLB⊃bl
                      html,←⊂'<ol start="',startAt,'">'
                  :EndIf
              :EndIf
@@ -69,18 +70,15 @@
              :If IsHtmlList A.DLB⊃bl
                  (drop item)←CollectItem bl
                  :If 0≠≢sa←GetSpecialAttributes⊃bl
-                     :If (⊂3↑(≢html)⊃html)∊'<ul' '<ol'
-                         ((≢html)⊃html)←(¯1↓((≢html)⊃html)),sa,'>'
-                         item←A.DLB A.DTB sa DropSpecialAttributes item
-                     :EndIf
+                 :AndIf (⊂3↑(≢html)⊃html)∊'<ul' '<ol'      ⍝ Only the first item of a list can carry special attributes
+                     ((≢html)⊃html)←(¯1↓((≢html)⊃html)),sa,'>'
+                     item←A.DLB A.DTB sa DropSpecialAttributes item
                  :Else
-                     item←A.DLB A.DTB item
+                     item←A.DLB A.DTB item                 ⍝ On other items they remain text (see Test_Lists_017)
                  :EndIf
                  i←i+drop-1
                  item←ns CheckOddNumberOfDoubleQuotes item'list item'
-                 :If '\'=¯1↑item
-                     item,←'<br>'
-                 :EndIf
+                 item←DropTrailingLineBreak item
                  buff←⊃¯1↑html
                  :If ~(⊂{' '~⍨{⍵↑⍨⌊/⍵⍳' >'}{⌽⍵↑⍨⍵⍳'<'}⌽⍵}buff)∊'</ul>' '</ol>' '</li>' '<ul' '<ol' '<ul>' '<ol>'
                      (¯1↑html)←⊂buff,'</li>'
@@ -94,14 +92,14 @@
                      :If noOfBlanks∊indendations                       ⍝ Did the user get the indentation right?
                          levelChange←¯1+(⌽indendations)⍳noOfBlanks
                      :Else                                             ⍝ No he did not.
-                         levelChange←0⌈¯1++/indendations<noOfBlanks    ⍝ Let's get as close as possible
+                         levelChange←(¯1+≢indendations)⌊(≢indendations)-+/indendations≤noOfBlanks ⍝ Let's get as close as possible
                      :EndIf
                      :If 0≠levelChange
                          :If '>'=¯1↑buff←⊃¯1↑html
                          :AndIf ~(⊂{⌽⍵↑⍨⍵⍳'<'}⌽buff)∊'</ul>' '</ol>' '<ul>' '<ol>'
 ⍝                                  (¯1↑html)←⊂buff,'</li>'
                          :EndIf
-                         html,←({'</',⍵,'l>'}¨(-levelChange)↑type),¨⊂'</li>'
+                         html,←({'</',⍵,'l>'}¨⌽(-levelChange)↑type),¨⊂'</li>'
                          (type levels indendations lastType)←(-levelChange)↓¨type levels indendations lastType
                      :EndIf
                  :EndIf
@@ -128,10 +126,11 @@
                      :ElseIf '|'=⊃A.DLB buff                             ⍝ Is it a table?
                      :AndIf (+/∧\' '=buff)≥⊃noOfBlanks                 ⍝ Max number of spaces is the indentation
                          drop←+/∧\'|'=,1↑[2]A.DLB↑bl
+                         i+←drop-1
                          buff←drop↑bl
                          parms←CreateParms
-                         parms←ns.parms CopyTo parms
-                         parms.lineNumberOffset←⊃ns.lineNumbers
+                         parms←ns.parms InheritParms parms
+                         parms.lineNumberOffset←ns.parms.lineNumberOffset+¯1+⊃(ns.noOf-≢bl)↓ns.lineNumbers
                          ns2←Init parms(A.DLB buff)
                          ns2←Process ns2
                          report,←ns2.report
@@ -142,16 +141,15 @@
                          ns3←⎕NS''
                          ns3.(markdown markdownLC leadingChars emptyLines withoutBlanks lineNumbers)←(ns.noOf-≢bl)↓¨ns.noOf↑¨ns.(markdown markdownLC leadingChars emptyLines withoutBlanks lineNumbers)
                          drop←ScanForBlockQuotes ns3
-                         parms←CreateParms
+                         i+←drop-1
+                         parms←ns.parms InheritParms CreateParms
                          parms.bookmarkLink←0
-                         parms.markdownStrict←ns.parms.markdownStrict
                          parms.verbose←0
                          parms.checkLinks←0
                          parms.checkFootnotes←0
                          parms.subTocs←0
-                         parms.syntaxSugar←ns.parms.syntaxSugar
-                         parms.lineNumberOffset←⊃ns.lineNumbers
-                         md←noOfBlanks↓¨drop↑ns3.markdown
+                         parms.lineNumberOffset←ns.parms.lineNumberOffset+¯1+⊃ns3.lineNumbers
+                         md←noOfBlanks{⍵↓⍨⍺⌊+/∧\' '=⍵}¨drop↑ns3.markdown      ⍝ Lazy lines may be less indented
                          ns2←Init parms md
                          ns2←Process ns2
                          ((≢html)⊃html)←(-≢'</li>')↓(≢html)⊃html
@@ -172,7 +170,7 @@
                          :Else
                              sa←GetSpecialAttributes para
                          :EndIf
-                         para←A.DTB sa DropSpecialAttributes para
+                         para←DropTrailingLineBreak A.DTB sa DropSpecialAttributes para
                          buff←⊃¯1↑html
                          :If '</li>'≡({{⌽⍵↑⍨⍵⍳'<'}⌽⍵}buff)
                              buff←(-≢'</li>')↓buff
@@ -181,8 +179,13 @@
                          buff3←⊃ns ProcessInlineMarkUp para
                          html,←⊂'<p',sa,'>',(A.DLB buff3),'</p></li>'
                      :EndIf
-                 :Else
-                     html,←⊂'<p>',(⊃bl),'</p>'
+                 :Else                                     ⍝ Straight after a code block, table or blockquote
+                     buff←⊃¯1↑html
+                     :If '</li>'{⍺≡(-≢⍺)↑⍵}buff
+                         (¯1↑html)←⊂(-≢'</li>')↓buff
+                     :EndIf
+                     buff3←⊃ns ProcessInlineMarkUp DropTrailingLineBreak A.DLB⊃bl
+                     html,←⊂'<p>',buff3,'</p></li>'
                  :EndIf
                  lastWasEmpty←0
              :EndIf
@@ -192,6 +195,7 @@
      html,←({'</',(¯1↑⍵),'l>'}¨⌽type),¨((¯1+≢type)⍴⊂'</li>'),⊂''
      html←InjectBR¨html
      ns.html,←html
+     ns.report,←report
      ns←Drop ns
      r←1
  :EndIf

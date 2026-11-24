@@ -6,6 +6,10 @@
      mask←~GetMaskForCodeTags html
  :AndIf 0≠≢html←mask/html
  :AndIf 0≠≢ind←⍸'[^'⍷html
-     ids←ind{{⍵↑⍨¯1+⍵⍳']'}(⍺+1)↓⍵}¨⊂html
-     ns.report,←'Warning: invalid footnote: '∘,¨ids
+     ids←ind{{⍵↑⍨⍵⍳']'}(⍺+1)↓⍵}¨⊂html                       ⍝ Includes the closing "]" if there is one
+     ids←¯1↓¨({(']'=⊃⌽⍵)∧~'<'∊⍵}¨ids)/ids                    ⍝ Without a "]" of its own it's just text, not a reference
+     ns.report,←{
+         0=≢⍵:'Warning: footnote reference without an ID: "[^]"'
+         'Warning: invalid footnote: ',⍵
+     }¨ids
  :EndIf

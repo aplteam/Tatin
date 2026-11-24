@@ -1,0 +1,22 @@
+ r←ReportPkgsVersionsInAPLSource flag;path;F;list;list2;b1;b2;b3
+⍝ Establishes list of pkgs in packages/ and reports their verson numbers in the workspace (!)
+ r←0 2⍴0
+ 'Right argument must be a Boolean'Assert(⊂flag)∊0 1
+ F←##.FilesAndDirs
+ 'Initialize Tatin (#.Tatin.Admin.Initialize_Client) and then try again'⎕SIGNAL 11/⍨0=F.⎕NC'APLTreeUtils2'
+ :If flag
+     path←'packages/'
+     list←(≢path)↓¨F.ListDirs2 path
+     list/⍨←⎕NEXISTS path∘,¨list,¨⊂'/apl-package.json'
+     list2←{⍵↑⍨¯1+⍵⍳'-'}∘{⍵↓⍨⍵⍳'-'}¨list
+     :If ∨/b1←0<#.Tatin.⎕NC↑list2
+         r⍪←{⍵,[1.5]{⍵↑⍨¯1+⍵⍳'+'}¨#.Tatin.{{2=≡⍵:2⊃⍵ ⋄ ⍵}⍎⍵,'.Version'}¨⍵}b1/list2
+     :EndIf
+     :If ∨/b2←0<#.Tatin.Client.⎕NC↑list2
+         r⍪←{('Client.'∘,¨⍵),[1.5]{⍵↑⍨¯1+⍵⍳'+'}¨#.Tatin.Client.{{2=≡⍵:2⊃⍵ ⋄ ⍵}⍎⍵,'.Version'}¨⍵}b2/list2
+     :EndIf
+     :If ∨/b3←0<#.Tatin.Server.⎕NC↑list2
+         r⍪←{('Server.'∘,¨⍵),[1.5]{⍵↑⍨¯1+⍵⍳'+'}¨#.Tatin.Server.{{2=≡⍵:2⊃⍵ ⋄ ⍵}⍎⍵,'.Version'}¨⍵}b3/list2
+     :EndIf
+ :EndIf
+⍝Done

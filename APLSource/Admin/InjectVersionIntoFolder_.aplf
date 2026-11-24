@@ -1,0 +1,26 @@
+ r←version InjectVersionIntoFolder_ path;parms;list;file;filename;extension;code;encoding;newline;code2
+⍝ Processes the folder `path` and all its sub folders on behalf of `CopyPackagesToAPLSource`:
+⍝ * a function file `Version.aplf` goes through `InjectVersionIntoFunction_`
+⍝ * a script (class or namespace) goes through `InjectVersionIntoScript_`
+⍝ A file that changes is written back with its original encoding and line endings.\\
+⍝ Returns the names of the files that were changed, relative to `path`.
+ r←0⍴⊂''
+ parms←⎕NS''
+ parms.recurse←2
+ list←⊃parms ##.FilesAndDirs.Dir2 path,'/'
+ list/⍨←##.FilesAndDirs.IsFile list
+ :For file :In list
+     (filename extension)←1↓⎕NPARTS file
+     (code encoding newline)←⎕NGET file 1
+     :If (filename extension)≡'Version' '.aplf'
+         code2←version InjectVersionIntoFunction_ code
+     :ElseIf (⊂extension)∊'.aplc' '.apln' '.dyalog'
+         code2←version InjectVersionIntoScript_ code
+     :Else
+         code2←code
+     :EndIf
+     :If code≢code2
+         (code2 encoding newline)⎕NPUT file 1
+         r,←⊂(1+≢path)↓file
+     :EndIf
+ :EndFor

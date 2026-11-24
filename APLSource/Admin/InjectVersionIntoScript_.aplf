@@ -1,0 +1,18 @@
+ r←version InjectVersionIntoScript_ code;A;trimmed;from;to;body;indent
+⍝ `code` is the source of a script (class or namespace) as a vector of lines.\\
+⍝ When the script contains a function `Version` that reads `TatinVars.CONFIG`, that function's body
+⍝ is replaced by one that returns `version` as a constant; otherwise `code` is returned unchanged.\\
+⍝ See `CopyPackagesToAPLSource` for why this is needed.
+ r←code
+ A←##.APLTreeUtils2
+ trimmed←A.DLB¨A.DTB¨code
+ from←(('∇'=⊃¨trimmed)∧IsVersionHeader_¨A.DLB¨1↓¨trimmed)⍳1
+ :If from≤≢code
+     to←from+(from↓trimmed)⍳⊂,'∇'
+     body←code[from+⍳to-from+1]
+     :If ∨/'TatinVars.CONFIG'⍷⊃,/body
+         indent←+/∧\' '=from⊃code
+         r←(from↑code),(indent(indent+2))ReplaceVersionBody_ version body
+         r,←(to-1)↓code
+     :EndIf
+ :EndIf

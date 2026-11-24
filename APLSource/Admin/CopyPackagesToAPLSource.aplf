@@ -1,9 +1,13 @@
- {r}←{dry}CopyPackagesToAPLSource flag;sourcePath;targetPath;list;pkg;name;C;F;pkgCfg;R;code_1;code_2;filename;msg;rc;sourcePath2;targetPath2;list2
+ {r}←{dry}CopyPackagesToAPLSource flag;sourcePath;targetPath;list;pkg;name;C;F;pkgCfg;R;code_1;code_2;filename;msg;rc;sourcePath2;targetPath2;list2;original;tempPath;copyPath;injected
 ⍝ Of course Tatin cannot use Tatin to load the packages it depends on, therefore they need to be copied
 ⍝ to Tatin's APLSource/ folder:
 ⍝ * If a package is just a class, the class script is copied over
 ⍝ * If a package is a namespace, the contents of the packages APLSource/ folder is copied into a folder
 ⍝   that is named like the package, for example "FilesAndDirs"\\
+⍝ A package's `Version` function usually reads the version number from `TatinVars.CONFIG`, which exists
+⍝ only when the package was loaded by Tatin. Therefore every `Version` function that reads `TatinVars.CONFIG`
+⍝ is replaced in the copy by one that returns the version from the package's `apl-package.json` as a
+⍝ constant. Any other `Version` function is left alone.\\
 ⍝ A detailed report is printed to the session.\\
 ⍝ The optional left argument `dry` defaults to 0. When a 1 is passed as left argument, all actions are reported
 ⍝ but not really executed.\\
@@ -28,12 +32,16 @@
      sourcePath2←pkg,'/',pkgCfg.source
      :If (⊂3⊃⎕NPARTS sourcePath2)∊'.aplc' '.dyalog'
          ⍞←'; Is a single script'
-         code_1←⊃⎕NGET sourcePath2 1
+         original←⊃⎕NGET sourcePath2 1
+         code_1←pkgCfg.version InjectVersionIntoScript_ original
          filename←targetPath,name,3⊃⎕NPARTS pkgCfg.source
          code_2←⊃⎕NGET filename 1
          :If code_1≢code_2
              :If ~dry
                  (⊂code_1)⎕NPUT filename 1
+             :EndIf
+             :If original≢code_1
+                 ⍞←'; Version injected'
              :EndIf
              ⍞←(⎕UCS 13),'  >>> Updated!',⎕UCS 13
          :Else
@@ -42,14 +50,22 @@
      :Else
          ⍞←'; Is a namespace'
          targetPath2←targetPath,((⊂name)∊'CommTools' '--place-holder--')/'Client/'
-         :If CompareFolders sourcePath2(targetPath2,name)
+         tempPath←F.GetTempSubDir'CopyPackagesToAPLSource'
+         tempPath ⎕NCOPY sourcePath2
+         copyPath←tempPath,'/',⊃,/1↓⎕NPARTS sourcePath2
+         injected←pkgCfg.version InjectVersionIntoFolder_ copyPath
+         :If CompareFolders copyPath(targetPath2,name)
              ⍞←'; Unchanged',⎕UCS 13
          :Else
              :If ~dry
-                 targetPath2 ⎕NCOPY⍠('IfExists' 'Replace')⊢sourcePath2
+                 targetPath2 ⎕NCOPY⍠('IfExists' 'Replace')⊢copyPath
+             :EndIf
+             :If 0<≢injected
+                 ⍞←'; Version injected into ',⊃{⍺,', ',⍵}/injected
              :EndIf
              ⍞←(⎕UCS 13),'  >>> Updated!',⎕UCS 13
          :EndIf
+         {}F.RmDirByForce tempPath
      :EndIf
  :EndFor
  :If dry

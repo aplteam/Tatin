@@ -1,0 +1,12 @@
+ r←version InjectVersionIntoFunction_ code;body
+⍝ `code` is the source of a function file `Version.aplf` as a vector of lines.\\
+⍝ When the function reads `TatinVars.CONFIG`, its body is replaced by one that returns `version`
+⍝ as a constant; otherwise `code` is returned unchanged. A cover like `r←##.Version` is therefore
+⍝ left alone.\\
+⍝ See `CopyPackagesToAPLSource` for why this is needed.
+ r←code
+ body←1↓code
+ :If IsVersionHeader_ ##.APLTreeUtils2.DLB⊃code
+ :AndIf ∨/'TatinVars.CONFIG'⍷⊃,/body
+     r←(1↑code),0 1 ReplaceVersionBody_ version body
+ :EndIf

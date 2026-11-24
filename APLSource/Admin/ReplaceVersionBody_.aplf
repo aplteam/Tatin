@@ -1,0 +1,12 @@
+ r←indents ReplaceVersionBody_(version body);accessKeyword;access;quoted
+⍝ Returns the new body of a function `Version` that returns `version` as a constant:
+⍝ a comment saying where it comes from, the `:Access` statement(s) of the original `body` (if any)
+⍝ and the statement that assigns the result.\\
+⍝ `indents` is a two-item vector: the number of leading blanks for the comment and for the statements.\\
+⍝ Used by `InjectVersionIntoFunction_` and `InjectVersionIntoScript_`.
+ accessKeyword←':Access'
+ access←body/⍨(⊂accessKeyword)≡¨(≢accessKeyword)↑¨##.APLTreeUtils2.DLB¨body
+ quoted←'''',(version/⍨1+version=''''),''''
+ r←⊂((1⊃indents)⍴' '),'⍝ Injected by Admin.CopyPackagesToAPLSource from the package''s apl-package.json'
+ r,←access
+ r,←⊂((2⊃indents)⍴' '),'r←',quoted

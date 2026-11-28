@@ -1,4 +1,4 @@
- r←{flags}CheckForLaterVersion path;buildFilename;topLevel;buildList;dependencies;majorVersions;ind;success
+ r←{flags}CheckForLaterVersion path;buildFilename;topLevel;buildList;dependencies;majorVersions;ind;success;qdmx
 ⍝ `path` must point to a folder with installed packages, meaning that there
 ⍝ must be a file apl-buildlist.json available. This is mandatory.
 ⍝ The optional left argument can carry flags as a single integer:
@@ -31,16 +31,22 @@
  ('File not found: ',buildFilename)Assert F.IsFile buildFilename
  buildList←Reg.JSON⊃F.NGET buildFilename
  EstablishEmptyPermanentConnections 0
- :If 0<≢buildList.packageID
-     r←↑majorVersions CheckForLaterVersion_¨(buildList.principal)/buildList.packageID
-     r,←r[;3]
-     r[;3]←(dependencies∨buildList.principal)⌿buildList.url
-     r[;3 5]←{IsHTTP ⍵:⍵ ⋄ 0=≢⍵~' ':'' ⋄ 'expand'F.NormalizePath ⍵}¨r[;3 5]
-     r←MarkUnavailablePackages r     ⍝ While [;4] still says just "a later version was found"
-     r[;4]∨←('<'≠⊃¨r[;2])∧≢/¨↓r[;3 5] ⍝ Those where the latest version comes from a different registry are candidates as well
-⍝                                      A row carrying a "<<< ... >>>" marker offers no version to check, whatever [;5] holds
-     :If 0<≢ind←⍸~r[;4]
-         r[ind;5]←⊂''
+ :Trap ((⊂,##.Client.DEBUG)∊,¨'on' 1)↓Reg.ErrorNo
+     :If 0<≢buildList.packageID
+         r←↑majorVersions CheckForLaterVersion_¨(buildList.principal)/buildList.packageID
+         r,←r[;3]
+         r[;3]←(dependencies∨buildList.principal)⌿buildList.url
+         r[;3 5]←{IsHTTP ⍵:⍵ ⋄ 0=≢⍵~' ':'' ⋄ 'expand'F.NormalizePath ⍵}¨r[;3 5]
+         r←MarkUnavailablePackages r     ⍝ While [;4] still says just "a later version was found"
+         r[;4]∨←('<'≠⊃¨r[;2])∧≢/¨↓r[;3 5] ⍝ Those where the latest version comes from a different registry are candidates as well
+⍝                                          A row carrying a "<<< ... >>>" marker offers no version to check, whatever [;5] holds
+         :If 0<≢ind←⍸~r[;4]
+             r[ind;5]←⊂''
+         :EndIf
+         CloseConnections 0
      :EndIf
+ :Else
+     qdmx←⎕DMX
      CloseConnections 0
- :EndIf
+     (⊃{0=≢⍺:⍵ ⋄ ⍺}/qdmx.(Message EM))⎕SIGNAL{⍺=0:⍵ ⋄ ⍺}/qdmx.(ENX EN)
+ :EndTrap

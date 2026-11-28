@@ -19,20 +19,20 @@
              packageID←(Reg.RemoveVersionNumber⊃list[1;]),(≢Reg.RemoveVersionNumber packageID)↓packageID  ⍝ Get the casing right
          :EndIf
      :Else
+         qdmx←⎕DMX
          :If askUserFlag
              msg←(uri,' did not respond when interrogated for ',packageID)
-             options←'Try again'('Skip ',uri)
+             options←'Try again'('Skip ',uri)'Cancel'
              :Select msg Select options
              :Case 1
                  stopFlag←0
              :Case 2
                  stopFlag←1
                  opCode←'skip'
-             :Else
-                 (uri,' did not respond, cancelled by user',uri)⎕SIGNAL qdmx.EN
+             :Else    ⍝ "Cancel", nothing selected or "q"
+                 (uri,' did not respond, cancelled by user')⎕SIGNAL Reg.ErrorNo
              :EndSelect
          :Else
-             qdmx←⎕DMX
              :If 'ERROR 345'≡qdmx.EM
                  ('Did not respond: ',uri)⎕SIGNAL 347
              :Else

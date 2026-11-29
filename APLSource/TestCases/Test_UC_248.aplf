@@ -1,0 +1,37 @@
+ r←Test_UC_248(stopFlag batchFlag);⎕TRAP;msg;rc;stop;tempDir;list;expected;filename
+⍝ Exercise ]Tatin.CopyRegistry with -list= given as the name of a variable, of a niladic function and as a file:// reference
+ ⎕TRAP←(999 'C' '. ⍝ Deliberate error')(0 'N')
+ r←T._Failed
+
+ tempDir←∆GetTempDir⊃⎕SI
+ stop←0
+ expected←2 1⍴'aplteam-OS-3.1.1' 'example-Boo-1.0.0'
+
+ #.∆UC_248←'aplteam-OS-3' 'example-Boo-1'
+ (rc msg list)←stop ∆UCMD'CopyRegistry [localhost] -list=#.∆UC_248 -noDeps -dry'
+ msg Assert 0=rc
+ →T.GoToTidyUp expected≢list
+
+ #.⎕EX'∆UC_248'
+ {}#.⎕FX'r←∆UC_248' 'r←''aplteam-OS-3,example-Boo-1'''
+ (rc msg list)←stop ∆UCMD'CopyRegistry [localhost] -list=#.∆UC_248 -noDeps -dry'
+ msg Assert 0=rc
+ →T.GoToTidyUp expected≢list
+
+ filename←tempDir,'/list.txt'
+ (⊂'aplteam-OS-3' 'example-Boo-1')⎕NPUT filename
+ (rc msg list)←stop ∆UCMD'CopyRegistry [localhost] -list=file://',filename,' -noDeps -dry'
+ msg Assert 0=rc
+ →T.GoToTidyUp expected≢list
+
+ (rc msg list)←stop ∆UCMD'CopyRegistry [localhost] -list=file://',tempDir,'/does-not-exist.txt -noDeps -dry'
+ →T.GoToTidyUp 0=rc
+ →T.GoToTidyUp~∨/'Not a file: '⍷msg
+
+ r←T._OK
+
+∆TidyUp:
+ #.⎕EX'∆UC_248'
+ (rc msg)←F.RmDirByForce tempDir
+ msg Assert 0=rc
+⍝Done

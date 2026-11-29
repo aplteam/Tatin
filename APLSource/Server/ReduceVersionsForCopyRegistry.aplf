@@ -1,0 +1,17 @@
+ r←versions ReduceVersionsForCopyRegistry pkgs;keys
+⍝ `pkgs` are package IDs sorted with the best version of a package last. Depending on `versions`:
+⍝ * "all": all of them are returned
+⍝ * "major": the latest version of every major version is returned
+⍝ * "latest": the latest version of the highest major version of every package is returned
+ r←pkgs
+ :If 0<≢pkgs
+     :Select versions
+     :Case 'major'
+         keys←⎕C Reg.RemoveMinorAndPatch¨pkgs
+         r←(⌽{(⍵⍳⍵)=⍳≢⍵}⌽keys)/pkgs
+     :Case 'latest'
+         keys←⎕C Reg.RemoveVersionNumber¨pkgs
+         r←(⌽{(⍵⍳⍵)=⍳≢⍵}⌽keys)/pkgs
+     :EndSelect
+ :EndIf
+⍝Done

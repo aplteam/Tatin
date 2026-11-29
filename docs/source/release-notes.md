@@ -16,8 +16,19 @@ For a complete list of fixes, added features, etc. see [Tatin on GitHub](https:/
  
 ---
 
-## v0.128.2 ⋄ 2026-11-11
+## v0.129.0 ⋄ 2026-11-11
 
+* `]Tatin.CopyRegistry` and its API equivalent `CopyRegistry` now work as designed:
+  * By default the latest version of every major version of every package is copied. Before, every version was copied.
+  * The new flag `-full` copies all versions of all packages.
+  * `-latest` copies the latest version of the highest major version of every package. Before, it copied the latest version of every major version, which is now the default.
+  * Deprecated packages are not copied any more, unless a copied package depends on one.
+  * `-list=` accepts complete package IDs as well; such a package ID copies just that version.
+  * Dependencies of dependencies are copied as well. Before, only the direct dependencies of the selected packages were copied.
+  * `-dependencies=0` is now `-noDeps`, and the API parameter `dependencies` is now `noDeps`.
+  * With `dry` set, the API function returns a vector of package IDs, and packages already available in the target folder are not listed unless `force` is set.
+  * `-verbose=` was ignored; it now works as documented. Without it, the IDs of the packages copied are printed, followed by error messages, if any.
+  * `CopyRegistry` requires the server it copies from to run at least version 0.129.0.
 * Bug fixes
   * When a dependency tree required two versions of the same major version of a package,
     the better one was established by comparing the version numbers character by character.

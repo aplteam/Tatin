@@ -1,0 +1,25 @@
+ r←Test_CopyReg_036(stopFlag batchFlag);⎕TRAP;old;new;version;qdmx
+⍝ CopyRegistry refuses servers that do not understand the parameter "versions"
+ ⎕TRAP←(999 'C' '. ⍝ Deliberate error')(0 'N')
+ r←T._Failed
+
+ old←'0.128.2-beta-7+2291' '0.128.9' '0.99.0' '0.9.300'
+ :For version :In old
+     :Trap 998
+         {}##.Client.CheckVersionForCopyRegistry version
+         →T.FailsIf 1
+     :Else
+         qdmx←⎕DMX
+         →T.FailsIf~∨/('The server runs Tatin ',version,', but CopyRegistry requires at least ')⍷qdmx.EM
+     :EndTrap
+ :EndFor
+
+ new←'0.129.0-beta-1+2291' '0.129.0' '0.129.1' '0.130.0' '1.0.0'
+ :For version :In new
+     {}##.Client.CheckVersionForCopyRegistry version
+ :EndFor
+
+ {}##.Client.CheckServerForCopyRegistry ##.Client.ReplaceRegistryAlias'[localhost]'
+
+ r←T._OK
+⍝Done

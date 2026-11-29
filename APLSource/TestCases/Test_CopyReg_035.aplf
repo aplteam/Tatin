@@ -1,0 +1,43 @@
+ r←Test_CopyReg_035(stopFlag batchFlag);⎕TRAP;parms;list;expected;dir;filename;qdmx;rc;msg
+⍝ "list" given as the name of a variable and as a file:// reference
+ ⎕TRAP←(999 'C' '. ⍝ Deliberate error')(0 'N')
+ r←T._Failed
+
+ dir←∆GetTempDir⊃⎕SI
+ parms←##.Client.CreateCopyRegistryParms ⍬
+ parms.url←##.Client.ReplaceRegistryAlias'[localhost]'
+ parms.dry←1
+ parms.noDeps←1
+ expected←'aplteam-OS-3.1.1' 'example-Boo-1.0.0'
+
+ #.∆CopyReg_035←'aplteam-OS-3,example-Boo-1'
+ parms.list←'#.∆CopyReg_035'
+ list←##.Client.CopyRegistry parms
+ →T.GoToTidyUp expected≢list
+
+ #.∆CopyReg_035←'aplteam-OS-3' 'example-Boo-1'
+ list←##.Client.CopyRegistry parms
+ →T.GoToTidyUp expected≢list
+
+ filename←dir,'/list.txt'
+ (⊂'aplteam-OS-3' '' 'example-Boo-1')⎕NPUT filename
+ parms.list←'file://',filename
+ list←##.Client.CopyRegistry parms
+ →T.GoToTidyUp expected≢list
+
+ parms.list←'file://',dir,'/does-not-exist.txt'
+ :Trap 998
+     {}##.Client.CopyRegistry parms
+     →T.GoToTidyUp 1
+ :Else
+     qdmx←⎕DMX
+     →T.GoToTidyUp~∨/'File not found: '⍷qdmx.EM
+ :EndTrap
+
+ r←T._OK
+
+∆TidyUp:
+ #.⎕EX'∆CopyReg_035'
+ (rc msg)←F.RmDirByForce dir
+ msg Assert 0=rc
+⍝Done

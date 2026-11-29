@@ -1,5 +1,5 @@
  r←Test_CopyReg_006(stopFlag batchFlag);⎕TRAP;parms;rc;list
-⍝ Exercise the "list=" option with latest ←→ 1
+⍝ Exercise the "list=" option with and without "latest"
  ⎕TRAP←(999 'C' '. ⍝ Deliberate error')(0 'N')
  r←T._Failed
 
@@ -8,19 +8,18 @@
  parms.dry←1
  parms.list←'aplteam-aplprocess'
  parms.latest←1
- parms.dependencies←0
+ parms.noDeps←1
  list←##.Client.CopyRegistry parms
- →T.PassesIf 0<≢list
+ →T.PassesIf(,⊂'aplteam-APLProcess-1.0.0')≡list     ⍝ Just the latest version of the highest major version
 
- parms.list←'aplteam-aplprocess-1'   ⍝ Should be the latest!
+ parms.list←'aplteam-aplprocess-0'                   ⍝ With a major version number "latest" means the latest of that major version
  list←##.Client.CopyRegistry parms
- →T.PassesIf 0<≢list
- →T.PassesIf(⊂'aplteam-APLProcess-1.0.0')∊list
+ →T.PassesIf(,⊂'aplteam-APLProcess-0.5.1')≡list
 
- parms.list←'aplteam-aplprocess,aplteam-APLTreeUtils2'   ⍝ Asks for the latest of every major version no.
+ parms.list←'aplteam-aplprocess,aplteam-APLTreeUtils2'
+ parms.latest←0                                      ⍝ The default: the latest of every major version
  list←##.Client.CopyRegistry parms
- →T.PassesIf 0<≢list
- →T.PassesIf∧/('aplteam-APLProcess-1.0.0' 'aplteam-APLProcess-0.5.1')∊list
+ →T.PassesIf('aplteam-APLProcess-0.5.1' 'aplteam-APLProcess-1.0.0' 'aplteam-APLTreeUtils2-1.2.0')≡list
 
  r←T._OK
 ⍝Done

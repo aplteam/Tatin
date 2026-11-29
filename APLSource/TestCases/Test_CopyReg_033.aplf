@@ -1,0 +1,32 @@
+ r←Test_CopyReg_033(stopFlag batchFlag);⎕TRAP;parms;msg;rc;list;expected
+⍝ Exercise the "list=" option with complete package IDs: just these versions are copied
+ ⎕TRAP←(999 'C' '. ⍝ Deliberate error')(0 'N')
+ r←T._Failed
+
+ parms←##.Client.CreateCopyRegistryParms ⍬
+ parms.path←(F.GetTempSubDir⊃⎕SI),'/'
+ parms.url←##.Client.ReplaceRegistryAlias'[localhost]'
+ parms.list←'aplteam-SevenZip-3.0.0,aplteam-markapl-9.1.1'
+ parms.noDeps←1
+ parms.dry←1
+ expected←'aplteam-SevenZip-3.0.0' 'aplteam-MarkAPL-9.1.1'
+ list←##.Client.CopyRegistry parms
+ →T.GoToTidyUp expected≢list
+
+ parms.latest←1             ⍝ Does not apply to complete package IDs
+ list←##.Client.CopyRegistry parms
+ →T.GoToTidyUp expected≢list
+
+ parms.latest←0
+ parms.dry←0
+ list←##.Client.CopyRegistry parms
+ →T.GoToTidyUp expected≢list[;1]
+ →T.GoToTidyUp~∧/list[;2]≡¨⊂'Fetched'
+ →T.GoToTidyUp~∧/F.IsDir¨parms.path∘,¨list[;1]
+
+ r←T._OK
+
+∆TidyUp:
+ (rc msg)←F.RmDirByForce parms.path
+ msg Assert 0=rc
+⍝Done

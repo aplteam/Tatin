@@ -1,33 +1,33 @@
-response←request GetFullPackageList packageID;data;noOfVersions;IDs;uniqueIDs;descriptionAndProjecturl;list5;pkgs;group;json;list
-⍝ Return literally all packages. Parameters are ignored
+response←request GetFullPackageList packageID;pkgs;group;list;versions
+⍝ Returns the package IDs `]Tatin.CopyRegistry` asks for, as JSON. `packageID` is ignored.\\
+⍝ Query parameters:
+⍝ * `versions`: "major" for the latest version of every major version, "latest" for the latest
+⍝   version of the highest major version, or "all". Clients before 0.129.0 do not send it; then
+⍝   "major" is assumed when they send `latest`, and "all" otherwise, which is what they asked for.
+⍝ * `group`: only packages of this group are selected
+⍝ * `list`: comma-separated package IDs; see `SelectPackagesForCopyRegistry`
+⍝ * `dependencies=0`: the packages the selected ones depend on are not added\\
+⍝ Deprecated packages are never selected, but they are added when a selected package depends on one.
  :If IsJsonRequest request.Headers
-     pkgs←1 Reg.GetAllPackages G.RegistryPath
-     :If 0<≢group←request R.GetQueryParameter'group'
-         pkgs←(group∘≡¨Reg.GetGroupFromPackageID¨pkgs[;1])⌿pkgs
+     versions←request R.GetQueryParameter'versions'
+     :If 0=≢versions
+         versions←(1+(⊂'latest')∊request.QueryParameters[;1])⊃'all' 'major'
      :EndIf
-     pkgs←pkgs[;1]
-     list←request R.GetQueryParameter'list'
-     list←','(≠⊆⊢)list
-     :If (⊂'latest')∊request.QueryParameters[;1]
-         :If ∧/{2>⍵+.='-'}¨list
-             ⍝ The latest version of each package for each major version number
-             pkgs←{⍵/⍨⌽{(⍵⍳⍵)=⍳≢⍵}⌽Reg.RemoveMinorAndPatch¨⍵}pkgs
-         :Else
-             ⍝ Only the latest version of each package
-             pkgs←{⍵/⍨⌽{(⍵⍳⍵)=⍳≢⍵}⌽Reg.RemoveMinorAndPatch¨⍵}pkgs
+     :If (⊂versions)∊'all' 'major' 'latest'
+         pkgs←Reg.GetAllPackages G.RegistryPath
+         pkgs←(G.RegistryPath Reg.RemoveDeprecatedPackages pkgs)[;1]
+         group←request R.GetQueryParameter'group'
+         list←','(≠⊆⊢)request R.GetQueryParameter'list'
+         pkgs←(versions group list)SelectPackagesForCopyRegistry pkgs
+         :If 0=≢request R.GetQueryParameter'dependencies'
+         :OrIf 1=1↑A.ToNum request R.GetQueryParameter'dependencies'
+             pkgs←G.RegistryPath AddDependenciesForCopyRegistry pkgs
          :EndIf
+         response←request ReturnJSON Reg.JSON pkgs
+     :Else
+         response←request Respond 400 0
+         response.Content←'Invalid value for "versions": ',versions
      :EndIf
-     :If 0<≢list
-         pkgs←list ReducePkgsList pkgs
-     :EndIf
-     pkgs,[1.5]←⊂''
-     :If 0=≢request R.GetQueryParameter'dependencies'
-     :OrIf 1=1↑A.ToNum request R.GetQueryParameter'dependencies'
-         pkgs←G.RegistryPath Reg.AddDependencies pkgs
-     :EndIf
-     pkgs←pkgs[;1]
-     json←Reg.JSON pkgs
-     response←request ReturnJSON json
  :Else  ⍝ It's a request from a Browser
 ⍝ Only the user command ]Tatin.CopyRegistry asks for this, and it asks for JSON
      response←request RespondWithHTML 406 'Not Acceptable' 'This address serves the user command <code>]Tatin.CopyRegistry</code> and has nothing to show in a browser.'

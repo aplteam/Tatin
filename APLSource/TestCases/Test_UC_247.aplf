@@ -1,0 +1,22 @@
+ r←Test_UC_247(stopFlag batchFlag);⎕TRAP;msg;rc;stop;tempDir;list
+⍝ Exercise ]Tatin.CopyRegistry: with -verbose=1 and -verbose=2 the matrix with package IDs and messages is returned.
+⍝ What -verbose=2 prints to the session is not checked: test cases suppress that output.
+ ⎕TRAP←(999 'C' '. ⍝ Deliberate error')(0 'N')
+ r←T._Failed
+
+ tempDir←∆GetTempDir⊃⎕SI
+ stop←0
+ (rc msg list)←stop ∆UCMD'CopyRegistry [localhost] "',tempDir,'" -list=aplteam-OS-3,example-Boo-1 -noDeps -verbose=1'
+ msg Assert 0=rc
+ →T.GoToTidyUp(2 2⍴'aplteam-OS-3.1.1' 'Fetched' 'example-Boo-1.0.0' 'Fetched')≢list
+
+ (rc msg list)←stop ∆UCMD'CopyRegistry [localhost] "',tempDir,'" -list=aplteam-OS-3,example-Boo-1 -noDeps -verbose=2'
+ msg Assert 0=rc
+ →T.GoToTidyUp(2 2⍴'aplteam-OS-3.1.1' 'Not fetched, already in Registry' 'example-Boo-1.0.0' 'Not fetched, already in Registry')≢list
+
+ r←T._OK
+
+∆TidyUp:
+ (rc msg)←F.RmDirByForce tempDir
+ msg Assert 0=rc
+⍝Done

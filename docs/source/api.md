@@ -117,22 +117,29 @@ The cache is the folder where [`GetPathToPackageCache`](#get-path-to-package-cac
 ## Copy registry
 
 ```
-mat←CopyRegistry parms
+r←CopyRegistry parms
 ```
 
-Copies packages from a managed Tatin registry to a local folder and returns
-a two-column matrix with package names in the first column and corresponding messages in the second column.
+Copies packages from a Registry managed by a Tatin server to a local folder and returns a two-column matrix with package IDs in the first column and the corresponding messages in the second column: "Fetched", "Not fetched, already in Registry" or a message that starts with "ERROR:".
 
-!!! warning "`CopyRegistry` was introduced with version 0.110.0"
+With `dry` set, nothing is copied and a vector with the IDs of the packages that would be copied is returned instead.
 
-    Tatin registries running on earlier versions will not respond to it.
+!!! warning "`CopyRegistry` requires the server to run at least version 0.129.0"
 
+    Earlier versions do not understand what `CopyRegistry` asks for, so it refuses to copy from them.
+
+By default the latest version of every major version of every package is copied, unless it is already available in the target folder. Use `full` or `latest` to change this.
+
+Deprecated packages are never copied, except when a package that is copied depends on one.
+
+Unless `noDeps` is set, the packages that the copied ones depend on are copied as well, no matter which group they belong to.
 
 Argument `parms` is typically created with [CreateCopyRegistryParms](#create-copyregistry-parms), and then amended.
-Required parameters are marked; others are optional.
 
 `dry`
-: List all packages the user command would copy without actually doing it.
+: List all packages that would be copied, including dependencies, without actually copying anything.
+
+    Packages already available in `path` are not listed unless `force` is set.
 
     If set you may omit `path`.
 
@@ -140,41 +147,47 @@ Required parameters are marked; others are optional.
 : Copy already available packages again.
     By default, packages already saved in the target folder are not requested again.
 
-`group=`
+`full`
+: Copy all versions of all packages.
+
+    `full` and `latest` are mutually exclusive.
+
+`group`
 : Restrict the packages to be copied to a particular group.
 
-    Dependencies will always be copied by default, no matter which group they belong to, but check `dependencies` further down.
-
 `latest`
-: Copy only the latest of each major version of each non-deprecated package.
+: Copy only the latest version of the highest major version of every package.
 
-:    By default all packages are copied, even deprecated ones.
+    When a package on `list` carries a major version number, the latest version of that major version is copied.
 
-:    When used together with `-list` you can ask for every latest version of every major version number.
+    `full` and `latest` are mutually exclusive.
 
-:   For this, specify `<group>-<pkg-name>-<major>`
-
-`list=`
+`list`
 : Packages to copy, as one of
 
-    -   A comma-separated list of package names
+    -   A comma-separated list of package IDs
 
-    -   A file of package names, one per row, specified with the `file://` protocol
+    -   A vector of package IDs
 
-    -   A variable name, prefixed by either `#.` or `⎕SE.`
+    -   A file of package IDs, one per row, specified with the `file://` protocol
 
-    Specify packages consistently: either `<group>-<pkgName>` or `<group>-<pkgName>-<major>`
+    -   The fully qualified name of a variable, prefixed by either `#.` or `⎕SE.`, that holds either a vector of package IDs or a simple text vector with comma-separated package IDs
 
-See also `-latest`.
+    Specify all packages the same way: `<group>-<name>`, `<group>-<name>-<major>` or complete package IDs. A complete package ID copies just that version; `full` and `latest` do not apply to it.
 
-`dependencies`
-: Flag. Default is 1. If 0, ignore dependencies.
+    Packages that the Registry does not host, or that are deprecated, are ignored.
+
+`noDeps`
+: Flag. Default is 0. If 1, dependencies are not copied.
 
 `path`
 : A local folder in which to write the packages. Required unless `dry` is set.
 
 `url`
-: URL of the Tatin registry from which to copy. Required unless `dry` is set.
+: URL or alias of the Tatin Registry from which to copy. Defaults to `[tatin]`.
+
+`verbose`
+: Default is 0. With 2 or greater, the message for every package is printed as soon as it is known.
 
 ## Create API from CFG
 

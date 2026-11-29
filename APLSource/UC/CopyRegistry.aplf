@@ -1,4 +1,4 @@
- r←CopyRegistry arg;p;qdmx;b
+ r←CopyRegistry arg;p;qdmx;mat;fetched;errors
  p←⎕NS'' ⍝ For parameters
 ⍝ --- Handle arguments
  :If 0≡arg._1
@@ -25,9 +25,8 @@
      3 ⎕MKDIR ¯1↓p.path ⍝ Make sure the target exists
  :EndIf
 ⍝ --- Handle flags
- p.(dry force latest dependencies)←arg.(dry force latest dependencies)
+ p.(dry force latest full noDeps)←arg.(dry force latest full noDeps)
  p.verbose←TC.A.ToNum'0'arg.Switch'verbose'
- p.dependencies←TC.A.ToNum'1'arg.Switch'dependencies'
 ⍝ --- Handle options
  p.list←''arg.Switch'list'
  :If 0<≢p.list
@@ -49,19 +48,30 @@
              qdmx←⎕DMX
              0 Assert⍨'Evaluating "',p.list,'" caused a ',qdmx.EM
          :EndTrap
-         :If 0<≢p.list
-             :If 1=≡,p.list
-                 p.list←','(≠⊆⊢)p.list
-             :EndIf
-             :If 1∊b←~(TC.Reg.IsValidPackageID_WithMajorNo¨p.list)∨TC.Reg.IsValidPackageID_WithoutVersionNo¨p.list
-                 0 Assert⍨'Invalid entries found on "list": ',⊃{⍺,', ',⍵}/b/p.list
-             :EndIf
-         :EndIf
      :Else
          p.list←','(≠⊆⊢)p.list
      :EndIf
  :EndIf
  p.group←''arg.Switch'group'
  p.url←TC.ReplaceRegistryAlias p.url
- r←TC.CopyRegistry p
+ :If p.dry
+     r←TC.CopyRegistry p
+     :If 0=≢r
+         r←'Nothing to copy'
+     :Else
+         r←⍪r
+     :EndIf
+ :Else
+     mat←TC.CopyRegistry p
+     :If 0<p.verbose
+         r←mat
+     :Else
+         fetched←mat[;2]≡¨⊂'Fetched'
+         errors←'ERROR:'∘{⍺≡(≢⍺)↑⍵}¨mat[;2]
+         r←⍪(fetched/mat[;1]),errors/mat[;2]
+         :If 0=≢r
+             r←'No packages copied'
+         :EndIf
+     :EndIf
+ :EndIf
 ⍝Done

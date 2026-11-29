@@ -1,0 +1,29 @@
+ r←Test_UC_246(stopFlag batchFlag);⎕TRAP;msg;rc;stop;tempDir;list;list2
+⍝ Exercise ]Tatin.CopyRegistry: without -verbose= the names of the packages copied are returned; -full and -latest exclude each other
+ ⎕TRAP←(999 'C' '. ⍝ Deliberate error')(0 'N')
+ r←T._Failed
+
+ tempDir←∆GetTempDir⊃⎕SI
+ stop←0
+ (rc msg list)←stop ∆UCMD'CopyRegistry [localhost] "',tempDir,'" -list=aplteam-OS-3,example-Boo-1 -noDeps'
+ msg Assert 0=rc
+ →T.GoToTidyUp(2 1⍴'aplteam-OS-3.1.1' 'example-Boo-1.0.0')≢list
+
+ (rc msg list2)←stop ∆UCMD'CopyRegistry [localhost] "',tempDir,'" -list=aplteam-OS-3,example-Boo-1 -noDeps'
+ msg Assert 0=rc
+ →T.GoToTidyUp'No packages copied'≢list2
+
+ (rc msg list2)←stop ∆UCMD'CopyRegistry [localhost] "',tempDir,'" -list=aplteam-OS-3,example-Boo-1 -noDeps -dry'
+ msg Assert 0=rc
+ →T.GoToTidyUp'Nothing to copy'≢list2
+
+ (rc msg list2)←stop ∆UCMD'CopyRegistry [localhost] -full -latest -dry'
+ →T.GoToTidyUp 0=rc
+ →T.GoToTidyUp~∨/'"full" and "latest" are mutually exclusive'⍷msg
+
+ r←T._OK
+
+∆TidyUp:
+ (rc msg)←F.RmDirByForce tempDir
+ msg Assert 0=rc
+⍝Done

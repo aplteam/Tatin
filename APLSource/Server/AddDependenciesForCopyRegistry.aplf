@@ -1,0 +1,21 @@
+ r←registryPath AddDependenciesForCopyRegistry pkgs;todo;pkg;filename;deps
+⍝ Adds to the package IDs `pkgs` all packages they depend on, directly or indirectly.\\
+⍝ Dependencies are added even when deprecated: without them a copied package could not be installed.\\
+⍝ Dependencies the Registry does not host are left out: they cannot be copied anyway.
+ r←,pkgs
+ todo←r
+ :While 0<≢todo
+     pkg←⊃todo
+     todo←1↓todo
+     filename←registryPath,pkg,'/',Reg.DependenciesFilename
+     :If F.IsFile filename
+         deps←⊃⎕NGET filename 1
+         deps←{⍵↓⍨(⍵⍳'@')×'@'∊⍵}¨deps             ⍝ Remove package aliases
+         deps←∪(0<≢¨deps)/deps
+         deps←(F.IsDir¨registryPath∘,¨deps)/deps
+         deps←(~(⎕C deps)∊⎕C r)/deps
+         r,←deps
+         todo,←deps
+     :EndIf
+ :EndWhile
+⍝Done

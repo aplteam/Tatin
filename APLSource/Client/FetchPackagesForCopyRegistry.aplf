@@ -1,0 +1,15 @@
+ r←parms FetchPackagesForCopyRegistry pkgs;i;pkg
+⍝ Takes a list of complete package IDs ("pkgs", typically created by calling `FetchPkgListForCopyRegistry`) and
+⍝ and a parameter space "parms" (typically created by calling `CreateCopyRegistryParms` and then amended)
+⍝ and uses this to fetch all the packages one by one from the source Registry.\\
+⍝ Returns a two-column matrix with the package IDs and the messages returned by `FetchPackageForCopyRegistry`.\\
+⍝ With `parms.verbose` being 2 or greater the message for every package is printed as soon as it is known.
+ r←pkgs,[1.5]⊂''
+ :For i :In ⍳≢pkgs
+     pkg←i⊃pkgs
+     r[i;2]←⊂parms FetchPackageForCopyRegistry pkg
+     :If 2≤parms.verbose
+         1 PrintToSession pkg,': ',2⊃r[i;]
+     :EndIf
+ :EndFor
+⍝Done

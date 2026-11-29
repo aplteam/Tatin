@@ -1,0 +1,30 @@
+ r←Test_CopyReg_037(stopFlag batchFlag);⎕TRAP;res;all;major;legacyAll;legacyMajor
+⍝ The server rejects an invalid value for "versions" with a 400, and treats clients that do not
+⍝ send "versions" (before 0.129.0) as they expect: "latest" means "major", nothing means "all"
+ ⎕TRAP←(999 'C' '. ⍝ Deliberate error')(0 'N')
+ r←T._Failed
+
+ res←∆RequestCopyRegistry'versions=invalid&dependencies=0'
+ →T.PassesIf 400=res.StatusCode
+ →T.PassesIf∨/'Invalid value for "versions": invalid'⍷res.Content
+
+ res←∆RequestCopyRegistry'versions=all&dependencies=0'
+ →T.PassesIf 200=res.StatusCode
+ all←⎕JSON res.Content
+ res←∆RequestCopyRegistry'versions=major&dependencies=0'
+ →T.PassesIf 200=res.StatusCode
+ major←⎕JSON res.Content
+ →T.PassesIf(≢all)>≢major
+
+ res←∆RequestCopyRegistry'dependencies=0'
+ →T.PassesIf 200=res.StatusCode
+ legacyAll←⎕JSON res.Content
+ →T.PassesIf all≡legacyAll
+
+ res←∆RequestCopyRegistry'latest&dependencies=0'
+ →T.PassesIf 200=res.StatusCode
+ legacyMajor←⎕JSON res.Content
+ →T.PassesIf major≡legacyMajor
+
+ r←T._OK
+⍝Done

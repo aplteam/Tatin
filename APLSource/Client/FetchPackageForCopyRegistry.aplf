@@ -1,0 +1,46 @@
+ msg←parms FetchPackageForCopyRegistry pkg;path;path2;doesExist;rc;errMsg;zipFilename;qdmx
+⍝ Fetches the package `pkg` (a complete package ID) from the Registry `parms.url` and saves it in `parms.path`.\\
+⍝ Returns one of:
+⍝ * "Fetched"
+⍝ * "Not fetched, already in Registry"
+⍝ * a message that starts with "ERROR:" and names the package
+ path←F.EnforceSlash(F.AddTrailingSep parms.path),pkg
+ doesExist←F.IsDir path
+ :If doesExist
+ :AndIf ~parms.force
+     msg←'Not fetched, already in Registry'
+ :Else
+     rc←0
+     :If doesExist
+         (rc errMsg)←F.RmDirByForce path
+     :EndIf
+     :If 0=rc
+         :Trap 0
+             zipFilename←F.EnforceSlash GetPackageViaHTTP parms.url,pkg
+             path2←path,'/data'
+             'Create!'F.CheckPath path
+             zipFilename ZipArchive.UnzipTo path2
+             path ⎕NMOVE path2,'/apl-package.json'
+             :If ⎕NEXISTS path2,'/apl-dependencies.txt'
+                 path ⎕NMOVE path2,'/apl-dependencies.txt'
+             :EndIf
+             (path,'/',pkg,'.zip')⎕NMOVE zipFilename
+             msg←'Fetched'
+         :Else
+             qdmx←⎕DMX
+             :If 90=qdmx.EN
+                 errMsg←⎕EXCEPTION.Message,'; RC=',⍕qdmx.EN
+             :ElseIf ∨/'Internal Server Error (500)'⍷qdmx.EM
+                 errMsg←'Server returned 500 Internal Error'
+             :ElseIf (⎕UCS 13)∊qdmx.EM
+                 errMsg←⊃{⍺,' ',A.DLB ⍵}/(⎕UCS 13)(≠⊆⊢)qdmx.EM
+             :Else
+                 errMsg←qdmx.EM,'; RC=',⍕qdmx.EN
+             :EndIf
+             msg←'ERROR: Fetching ',pkg,' failed: ',errMsg
+         :EndTrap
+     :Else
+         msg←'ERROR: Could not delete the existing folder of ',pkg,'; RC=',⍕rc
+     :EndIf
+ :EndIf
+⍝Done

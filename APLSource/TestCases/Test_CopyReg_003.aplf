@@ -12,16 +12,26 @@
  parms.list←'#.TEMP.MyPkgs'
  parms.dry←1
  parms.latest←1
- parms.dependencies←0
+ parms.noDeps←1
  list←##.Client.CopyRegistry parms
- expected←'example-Boo-1.0.0' 'example-versions-0.1.0' 'example-versions-1.0.12-That-fix' 'example-versions-2.0.0'
- →T.GoToTidyUp expected≢list[;1]
+ expected←'example-Boo-1.0.0' 'example-versions-2.0.0'
+ →T.GoToTidyUp expected≢list
 
  parms.latest←0
+ list←##.Client.CopyRegistry parms
+ expected←'example-Boo-1.0.0' 'example-versions-0.1.0' 'example-versions-1.0.12-That-fix' 'example-versions-2.0.0'
+ →T.GoToTidyUp expected≢list
+
  #.TEMP.MyPkgs←'aplteam-sevenzip'
  list2←##.Client.CopyRegistry parms
+ expected←'aplteam-SevenZip-3.0.1' 'aplteam-SevenZip-4.0.4'
+ →T.GoToTidyUp expected≢list2
+
+ parms.full←1
+ list2←##.Client.CopyRegistry parms
  expected←'aplteam-SevenZip-3.0.0' 'aplteam-SevenZip-3.0.1' 'aplteam-SevenZip-4.0.4'
- →T.GoToTidyUp expected≢list2[;1]
+ →T.GoToTidyUp expected≢list2
+ parms.full←0
 
  tempDir←F.GetTempSubDir⊃⎕SI
  buff←'aplteam-APLTreeUtils' 'example-versions'
@@ -30,22 +40,22 @@
  parms.list←'file://',filename
  parms.latest←1
  list3←##.Client.CopyRegistry parms
- →T.GoToTidyUp 5≠≢list3
+ →T.GoToTidyUp('aplteam-APLTreeUtils-7.0.0' 'example-versions-2.0.0')≢list3
 
  parms.list←'aplteam-MarkAPL'
  parms.latest←0
  list4←##.Client.CopyRegistry parms
- →T.GoToTidyUp 0=≢list4
+ →T.GoToTidyUp('aplteam-MarkAPL-9.1.13' 'aplteam-MarkAPL-10.0.0' 'aplteam-MarkAPL-11.0.3' 'aplteam-MarkAPL-12.1.1')≢list4
 
  parms.list←'aplteam-MarkAPL-9'
  parms.latest←1
  list5←##.Client.CopyRegistry parms
- →T.GoToTidyUp~</≢¨list5 list4
+ →T.GoToTidyUp(,⊂'aplteam-MarkAPL-9.1.13')≢list5
 
  parms.list←'aplteam-MarkAPL'
  parms.latest←1
  list6←##.Client.CopyRegistry parms
- →T.GoToTidyUp~</≢¨list6 list4
+ →T.GoToTidyUp(,⊂'aplteam-MarkAPL-12.1.1')≢list6
 
  r←T._OK
 

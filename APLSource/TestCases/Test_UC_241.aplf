@@ -1,11 +1,11 @@
  r←Test_UC_241(stopFlag batchFlag);⎕TRAP;list1;list2;msg;rc;stop;tempDir
-⍝ Copy a particular group from a Registry, first without dependencies, then with dependencies
+⍝ Exercise ]Tatin.CopyRegistry: copy a particular group from a Registry, first without dependencies, then with dependencies
  ⎕TRAP←(999 'C' '. ⍝ Deliberate error')(0 'N')
  r←T._Failed
 
  tempDir←∆GetTempDir⊃⎕SI
  stop←0
- (rc msg list1)←stop ∆UCMD'CopyRegistry [localhost] "',tempDir,'" -verbose=1 -group=example -dependencies=0'
+ (rc msg list1)←stop ∆UCMD'CopyRegistry [localhost] "',tempDir,'" -verbose=1 -group=example -noDeps'
  msg Assert 0=rc
  →T.GoToTidyUp 1≠≢∪##.Registry.GetGroupName¨list1[;1]
 

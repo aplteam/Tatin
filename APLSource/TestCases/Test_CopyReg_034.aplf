@@ -1,0 +1,32 @@
+ r←Test_CopyReg_034(stopFlag batchFlag);⎕TRAP;parms;msg;rc;list
+⍝ With "dry", packages already available in the target folder are not listed, except with "force"
+ ⎕TRAP←(999 'C' '. ⍝ Deliberate error')(0 'N')
+ r←T._Failed
+
+ parms←##.Client.CreateCopyRegistryParms ⍬
+ parms.path←(F.GetTempSubDir⊃⎕SI),'/'
+ parms.url←##.Client.ReplaceRegistryAlias'[localhost]'
+ parms.list←'aplteam-OS-3'
+ parms.noDeps←1
+ list←##.Client.CopyRegistry parms
+ →T.GoToTidyUp(,⊂'aplteam-OS-3.1.1')≢list[;1]
+ →T.GoToTidyUp(,⊂'Fetched')≢list[;2]
+
+ parms.dry←1
+ list←##.Client.CopyRegistry parms
+ →T.GoToTidyUp 0≠≢list
+
+ parms.force←1
+ list←##.Client.CopyRegistry parms
+ →T.GoToTidyUp(,⊂'aplteam-OS-3.1.1')≢list
+
+ parms.dry←0
+ list←##.Client.CopyRegistry parms
+ →T.GoToTidyUp(,⊂'Fetched')≢list[;2]
+
+ r←T._OK
+
+∆TidyUp:
+ (rc msg)←F.RmDirByForce parms.path
+ msg Assert 0=rc
+⍝Done

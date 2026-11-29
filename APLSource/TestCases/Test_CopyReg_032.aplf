@@ -1,0 +1,19 @@
+ r←Test_CopyReg_032(stopFlag batchFlag);⎕TRAP;parms;list
+⍝ Dependencies are added recursively, and not at all with "noDeps"
+ ⎕TRAP←(999 'C' '. ⍝ Deliberate error')(0 'N')
+ r←T._Failed
+
+ parms←##.Client.CreateCopyRegistryParms ⍬
+ parms.url←##.Client.ReplaceRegistryAlias'[localhost]'
+ parms.dry←1
+ parms.list←'example-Boo'
+ list←##.Client.CopyRegistry parms
+ ⍝ example-Boo depends on aplteam-APLProcess-0.3.0, which depends on aplteam-APLTreeUtils-6.0.0
+ →T.PassesIf('example-Boo-1.0.0' 'aplteam-APLProcess-0.3.0' 'aplteam-APLTreeUtils-6.0.0')≡list
+
+ parms.noDeps←1
+ list←##.Client.CopyRegistry parms
+ →T.PassesIf(,⊂'example-Boo-1.0.0')≡list
+
+ r←T._OK
+⍝Done

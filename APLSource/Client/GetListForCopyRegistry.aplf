@@ -1,0 +1,32 @@
+ list←GetListForCopyRegistry list;filename;kinds;invalid
+⍝ Takes what was specified as "list" for `CopyRegistry` and returns a vector of package IDs.
+⍝ `list` may be:
+⍝ * empty
+⍝ * a vector of package IDs, or a simple vector with comma-separated package IDs
+⍝ * the fully qualified name of a variable (starting with `#.` or `⎕SE.`) holding either of the above
+⍝ * the name of a file, starting with `file://`, with one package ID per line\\
+⍝ All package IDs must be specified the same way: complete, with just a major version number or
+⍝ without a version number; otherwise an error is thrown.
+ :If 1≥|≡list
+     :If ('#.'≡2↑list)∨'⎕se.'≡⎕C 4↑list
+         list←⍎list
+     :ElseIf 'file://'{⍺≡(≢⍺)↑⍵}list
+         filename←(≢'file://')↓list
+         ('File not found: ',filename)Assert F.IsFile filename
+         list←⊃⎕NGET filename 1
+     :EndIf
+ :EndIf
+ :If 1≥|≡list
+     list←','(≠⊆⊢),list
+ :EndIf
+ list←list~¨' '
+ list←(0<≢¨list)/list
+ :If 0<≢list
+     kinds←↑(Reg.IsValidPackageID_Complete¨list)(Reg.IsValidPackageID_WithMajorNo¨list)(Reg.IsValidPackageID_WithoutVersionNo¨list)
+     invalid←~∨⌿kinds
+     :If ∨/invalid
+         ('"list" holds invalid package IDs: ',1↓⊃,/',',¨invalid/list)Assert 0
+     :EndIf
+     '"list" must specify all packages the same way: complete, with a major version number only or without a version number'Assert 1=+/∨/kinds
+ :EndIf
+⍝Done

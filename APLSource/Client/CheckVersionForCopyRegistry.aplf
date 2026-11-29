@@ -1,0 +1,11 @@
+ {r}←CheckVersionForCopyRegistry version;required;actual
+⍝ Takes the version number of a Tatin server, like "0.129.0-beta-1+2291", and throws an error
+⍝ unless it is at least the version that understands what `CopyRegistry` asks for. Earlier
+⍝ versions ignore the parameter "versions": they would send every version of every package,
+⍝ deprecated ones included.\\
+⍝ Only major, minor and patch number are compared, so a beta of the required version passes.
+ r←⍬
+ required←0 129 0
+ actual←3↑⊃¨A.ToNum¨'.'(≠⊆⊢)version↑⍨+/∧\version∊⎕D,'.'
+ ('The server runs Tatin ',version,', but CopyRegistry requires at least ',⊃{⍺,'.',⍵}/⍕¨required)Assert 1 2≡⍋↑required actual
+⍝Done

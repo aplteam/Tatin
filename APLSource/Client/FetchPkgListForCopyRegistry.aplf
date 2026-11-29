@@ -1,30 +1,20 @@
- r←FetchPkgListForCopyRegistry p;request;firstFlag;res
- request←R.NewRequest 0
- request.RequestTarget←Reg.VersionOf_REST,'/copy-registry/'
- firstFlag←1
- :If p.full
-     request.RequestTarget,←'?full'
-     firstFlag←0
- :EndIf
- :If p.latest
-     request.RequestTarget,←((firstFlag+1)⊃'&?'),'latest'
-     firstFlag←0
- :EndIf
+ r←FetchPkgListForCopyRegistry p;request;res;parms
+⍝ Asks the server for the package IDs to be copied according to the parameter space `p`
+ parms←⊂'versions=',(1+p.full+2×p.latest)⊃'major' 'all' 'latest'
  :If 0<≢p.group
-     request.RequestTarget,←((firstFlag+1)⊃'&?'),'group=',p.group
-     firstFlag←0
+     parms,←⊂'group=',p.group
  :EndIf
  :If 0<≢p.list
-     request.RequestTarget,←((firstFlag+1)⊃'&?'),'list=',⊃{⍺,',',⍵}/p.list
-     firstFlag←0
+     parms,←⊂'list=',1↓⊃,/',',¨p.list
  :EndIf
- :If ~p.dependencies
-     request.RequestTarget,←((firstFlag+1)⊃'&?'),'dependencies=0'
-     firstFlag←0
+ :If p.noDeps
+     parms,←⊂'dependencies=0'
  :EndIf
  :If 0                                                                          ⍝ Only for development
-     request.RequestTarget,←((firstFlag+1)⊃'&?'),'stop'
+     parms,←⊂'stop'
  :EndIf
+ request←R.NewRequest 0
+ request.RequestTarget←Reg.VersionOf_REST,'/copy-registry/?',1↓⊃,/'&',¨parms
  request.Headers,←⊂'Accept' 'application/json'
  res←SendAndReceive p.url request
  res.Content Assert 200=res.StatusCode

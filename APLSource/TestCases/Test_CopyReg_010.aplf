@@ -1,24 +1,23 @@
- r←Test_CopyReg_010(stopFlag batchFlag);⎕TRAP;parms;msg;rc;list1;list2;list3;list1_a;parms2;list4;b
-⍝ Exercise the default as well as the flag "latest"
+ r←Test_CopyReg_010(stopFlag batchFlag);⎕TRAP;parms;msg;rc;list1;list3;list4;b
+⍝ Exercise the default as well as the flag "latest" with an actual copy
  ⎕TRAP←(999 'C' '. ⍝ Deliberate error')(0 'N')
  r←T._Failed
 
  parms←##.Client.CreateCopyRegistryParms ⍬
  parms.path←(F.GetTempSubDir⊃⎕SI),'/'
  parms.url←##.Client.ReplaceRegistryAlias'[localhost]'
- parms.dependencies←0
+ parms.noDeps←1
  list1←##.Client.CopyRegistry parms
- →T.GoToTidyUp~1<≢∪##.Registry.GetGroupName¨list1
-
- parms2←##.Registry.CheckParmsForListPackages ⍬
- parms2.aggregate←0
- list1_a←,parms2 ##.Client.ListPackages parms.url
- →T.GoToTidyUp~∧/∨/¨'deprecated'∘⍷¨list1[;1]~list1_a
- →T.GoToTidyUp(≢list1)≠(≢list1_a)+≢list1[;1]~list1_a
+ →T.GoToTidyUp~1<≢∪##.Registry.GetGroupName¨list1[;1]
+ →T.GoToTidyUp~∧/list1[;2]≡¨⊂'Fetched'
+ →T.GoToTidyUp(≢list1)≠≢∪⎕C ##.Registry.RemoveMinorAndPatch¨list1[;1]   ⍝ Just one version per major version
+ →T.GoToTidyUp∨/'example-deprecated-'∘{⍺≡(≢⍺)↑⍵}¨list1[;1]              ⍝ Deprecated packages are never copied
 
  parms.latest←1
  list3←##.Client.CopyRegistry parms
  →T.GoToTidyUp~>/≢¨list1 list3
+ →T.GoToTidyUp(≢list3)≠≢∪⎕C ##.Registry.RemoveVersionNumber¨list3[;1]   ⍝ Just one version per package
+ →T.GoToTidyUp~∧/list3[;2]≡¨⊂'Not fetched, already in Registry'
 
  {}F.RmDirByForce parms.path,'aplteam-RideClient-0.7.1'
 

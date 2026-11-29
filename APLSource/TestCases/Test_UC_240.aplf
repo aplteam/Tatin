@@ -1,11 +1,11 @@
  r←Test_UC_240(stopFlag batchFlag);⎕TRAP;list1;list2;msg;rc;stop;tempDir
-⍝ Copy full Registry, then delete some stuff and sync
+⍝ Exercise ]Tatin.CopyRegistry: copy full Registry, then delete some stuff and sync
  ⎕TRAP←(999 'C' '. ⍝ Deliberate error')(0 'N')
  r←T._Failed
 
  tempDir←∆GetTempDir⊃⎕SI
  stop←0
- (rc msg list1)←stop ∆UCMD'CopyRegistry [localhost] "',tempDir,'" -verbose=1'
+ (rc msg list1)←stop ∆UCMD'CopyRegistry [localhost] "',tempDir,'" -verbose=1 -full'
  msg Assert 0=rc
  →T.GoToTidyUp~1<≢∪##.Registry.GetGroupName¨list1[;1]
 
@@ -17,7 +17,7 @@
  (1↓⊃,/';',¨msg)Assert rc∧.=0
  Assert 0=≢⊃F.Dir tempDir,'/',(1⊃list1[12;]),'/'
 
- (rc msg list2)←stop ∆UCMD'CopyRegistry [localhost] "',tempDir,'" -verbose=1'
+ (rc msg list2)←stop ∆UCMD'CopyRegistry [localhost] "',tempDir,'" -verbose=1 -full'
  msg Assert 0=rc
 
  →T.GoToTidyUp 3≠+/list2[;2]≡¨⊂'Fetched'

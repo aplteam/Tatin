@@ -102,16 +102,22 @@ Where
 -   `source` is the URL or alias of a Tatin registry (defaults to `[tatin]`)
 -   `target` is a path to a local folder (optional if `dry` flag set)
 
-copy non-deprecated packages from `source` to `target` if not already present.
+copy packages from `source` to `target` if not already present.
+
+By default the latest version of every major version of every package is copied. Deprecated packages are never copied, except when a package that is copied depends on one.
+
+The packages that the copied ones depend on are copied as well, no matter which group they belong to.
+
+The source Registry must be managed by a Tatin server that runs at least version 0.129.0. If a Tatin server manages the target Registry, stop it while the copy is made and restart it afterwards.
 
 -------|-------------------------------
-dependencies= | Flag: whether to copy dependencies, default 1. (Useful only for test cases.)
-dry    | List packages that would be copied, but copy nothing.
+dry    | List packages that would be copied, including dependencies, but copy nothing.
 force  | Overwrite existing packages.
+full   | Copy all versions of all packages. Cannot be combined with `latest`.
 group= | Copy packages only from specified group, but also their dependencies.
-latest | Copy only the latest minor version of each major version.
-list=  | <p>One of</p><ul markdown><li>a comma-separated list of package IDs</li><li markdown>a file with package names, one per row, specified with the `file://` protocol</li><li markdown>a fully qualified variable name</li></ul><p>Specify all packages as group-name or group-name-major.</p>
-verbose= | <ol markdown><li>Print a detailed report for each package copied.</li><li>Print reports as the list is processed.</li></ol>
+latest | Copy only the latest version of the highest major version of every package. Cannot be combined with `full`.
+list=  | <p>One of</p><ul markdown><li>a comma-separated list of package IDs</li><li markdown>a file with package IDs, one per row, specified with the `file://` protocol</li><li markdown>a fully qualified variable name</li></ul><p>Specify all packages the same way: as group-name, as group-name-major or as complete package IDs. A complete package ID copies just that version.</p>
+verbose= | <p>By default the IDs of the packages copied are printed, followed by error messages, if any.</p><ol markdown><li>Print a detailed report for each package.</li><li>Print a message for each package as the list is processed.</li></ol>
 
 ??? example "Examples"
 
@@ -120,35 +126,41 @@ verbose= | <ol markdown><li>Print a detailed report for each package copied.</li
         ]CopyRegistry [tatin] -dry
         ]CopyRegistry -dry
 
-    Copy all packages from `[tatin]` if not already available.
+    Copy from `[tatin]` the latest version of every major version of all packages if not already available.
 
         ]CopyRegistry /path/2/Reg
 
-    Copy the latest minor versions of the highest major versions of packages from `[company-reg]`.
+    Copy from `[tatin]` all versions of all packages if not already available.
+
+        ]CopyRegistry /path/2/Reg -full
+
+    Copy from `[company-reg]` the latest version of the highest major version of all packages.
 
         ]CopyRegistry [company-reg] /path/2/Reg -latest
 
-    Copy from `[tatin]` all packages of the group `aplteam`.
+    Copy from `[tatin]` the packages of the group `aplteam`, even if already available.
 
-        ]CopyRegistry /path/2/Reg group=aplteam -force
+        ]CopyRegistry /path/2/Reg -group=aplteam -force
 
     Copy from `[tatin]`, if not already available, packages listed in variable `#.MyVars`.
 
         #.MyVars←'aplteam-FilesAndDirs,aplteam-APLTreeUtils2'
         ]CopyRegistry /path/2/Reg -list=#.MyVars
 
-    Copy from `[tatin]` packages specified in variable `#.MyVars`
+    Copy from `[tatin]` the latest version of major version 4 of `aplteam-FilesAndDirs`, even if already available.
 
         ]CopyRegistry /path/2/Reg -list=aplteam-FilesAndDirs-4 -force
 
-    Copy all packages specified in the file /myPkgs.txt if not already available
+    Copy from `[tatin]` exactly these two versions if not already available.
 
-        ]CopyRegistry /path/2/Reg -list=file=/myPkgs.txt
+        ]CopyRegistry /path/2/Reg -list=aplteam-FilesAndDirs-4.1.0,aplteam-OS-3.1.1
+
+    Copy all packages specified in the file `/myPkgs.txt` if not already available.
+
+        ]CopyRegistry /path/2/Reg -list=file:///myPkgs.txt
 
 
 You can also use the API function [`CopyRegistry`](api.md#copy-registry) for this.
-Note that the API function offers a feature that is not available with the user command: copy the latest version of every major version number of every package.
-
 
 ## Check for later version
 

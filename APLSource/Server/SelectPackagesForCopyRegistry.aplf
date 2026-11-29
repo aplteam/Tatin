@@ -1,0 +1,36 @@
+ r←parms SelectPackagesForCopyRegistry pkgs;versions;group;list;entry;bool;versions2
+⍝ Returns those of the package IDs `pkgs` that `]Tatin.CopyRegistry` asks for.\\
+⍝ `pkgs` must be sorted the way `Reg.GetAllPackages` sorts them, with the best version of a package last.\\
+⍝ `parms` is a vector of three items:
+⍝ 1. `versions`: "all", "major" (the latest version of every major version) or "latest" (the latest
+⍝    version of the highest major version)
+⍝ 2. `group`: empty or a group name; only packages of that group are selected
+⍝ 3. `list`: empty or a vector of package IDs:
+⍝    * A complete package ID selects just that version; `versions` does not apply to it.
+⍝    * A package ID with a major version number selects that major version; "latest" is then
+⍝      treated like "major".
+⍝    * A package ID without a version number selects that package; `versions` applies.\\
+⍝ Package IDs on `list` that are not on `pkgs` select nothing.
+ (versions group list)←parms
+ :If 0<≢group
+     pkgs←((⎕C group)∘≡¨⎕C Reg.GetGroupFromPackageID¨pkgs)/pkgs
+ :EndIf
+ :If 0=≢list
+     r←versions ReduceVersionsForCopyRegistry pkgs
+ :Else
+     r←0⍴⊂''
+     versions2←(1+'all'≡versions)⊃'major' 'all'
+     :For entry :In ⎕C list
+         :If Reg.IsValidPackageID_Complete entry
+             r,←(entry∘≡¨⎕C pkgs)/pkgs
+         :ElseIf Reg.IsValidPackageID_WithMajorNo entry
+             bool←entry∘≡¨⎕C Reg.RemoveMinorAndPatch¨pkgs
+             r,←versions2 ReduceVersionsForCopyRegistry bool/pkgs
+         :ElseIf Reg.IsValidPackageID_WithoutVersionNo entry
+             bool←entry∘≡¨⎕C Reg.RemoveVersionNumber¨pkgs
+             r,←versions ReduceVersionsForCopyRegistry bool/pkgs
+         :EndIf
+     :EndFor
+     r←∪r
+ :EndIf
+⍝Done

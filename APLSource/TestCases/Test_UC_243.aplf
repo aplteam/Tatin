@@ -1,5 +1,5 @@
  r←Test_UC_243(stopFlag batchFlag);⎕TRAP;msg;rc;stop;tempDir;list1;list2
-⍝ Copy some specific packages defined via a variable
+⍝ Exercise ]Tatin.CopyRegistry: copy some specific packages defined via a variable
  ⎕TRAP←(999 'C' '. ⍝ Deliberate error')(0 'N')
  r←T._Failed
 
@@ -9,11 +9,11 @@
  #.TEMP.ThesePkgs1←'aplteam-OS,aplteam-rideclient'
  #.TEMP.ThesePkgs2←'aplteam-OS' 'aplteam-rideclient'
  stop←0
- (rc msg list1)←stop ∆UCMD'CopyRegistry [localhost] "',tempDir,'" -verbose=1 -list=#.TEMP.ThesePkgs1 -dependencies=0 -latest'
+ (rc msg list1)←stop ∆UCMD'CopyRegistry [localhost] "',tempDir,'" -verbose=1 -list=#.TEMP.ThesePkgs1 -noDeps -latest'
  msg Assert 0=rc
  →T.GoToTidyUp~(⊂'aplteam-RideClient')∊##.Registry.RemoveVersionNumber¨list1[;1]
 
- (rc msg list2)←stop ∆UCMD'CopyRegistry [localhost] "',tempDir,'" -verbose=1 -list=#.TEMP.ThesePkgs2 -dependencies=0 -latest'
+ (rc msg list2)←stop ∆UCMD'CopyRegistry [localhost] "',tempDir,'" -verbose=1 -list=#.TEMP.ThesePkgs2 -noDeps -latest'
  msg Assert 0=rc
  →T.GoToTidyUp~(⊂'aplteam-RideClient')∊##.Registry.RemoveVersionNumber¨list1[;1]
 

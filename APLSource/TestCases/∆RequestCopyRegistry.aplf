@@ -1,0 +1,8 @@
+ res←∆RequestCopyRegistry query;request
+⍝ Sends a request for the "copy-registry" list to the test server, with `query` as query string,
+⍝ and returns the response object. Used by test cases that need to bypass `Client.CopyRegistry`.
+ request←R.NewRequest 0
+ request.RequestTarget←'/v1/copy-registry/?',query
+ request.Headers,←⊂'Accept' 'application/json'
+ res←TC.SendAndReceive(TC.ReplaceRegistryAlias'[localhost]')request
+⍝Done

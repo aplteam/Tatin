@@ -1,0 +1,34 @@
+ r←Test_CopyReg_030(stopFlag batchFlag);⎕TRAP;parms;listFull;listDefault;listLatest;qdmx
+⍝ Exercise "full", the default and "latest" without a list, and check that "full" and "latest" exclude each other
+ ⎕TRAP←(999 'C' '. ⍝ Deliberate error')(0 'N')
+ r←T._Failed
+
+ parms←##.Client.CreateCopyRegistryParms ⍬
+ parms.url←##.Client.ReplaceRegistryAlias'[localhost]'
+ parms.dry←1
+ parms.noDeps←1
+ listDefault←##.Client.CopyRegistry parms
+ parms.full←1
+ listFull←##.Client.CopyRegistry parms
+ parms.full←0
+ parms.latest←1
+ listLatest←##.Client.CopyRegistry parms
+
+ →T.PassesIf>/≢¨listFull listDefault listLatest
+ →T.PassesIf∧/listDefault∊listFull
+ →T.PassesIf∧/listLatest∊listDefault
+ →T.PassesIf(≢listDefault)=≢∪⎕C ##.Registry.RemoveMinorAndPatch¨listDefault
+ →T.PassesIf(≢listLatest)=≢∪⎕C ##.Registry.RemoveVersionNumber¨listLatest
+ →T.PassesIf(≢∪⎕C ##.Registry.RemoveVersionNumber¨listFull)=≢listLatest
+
+ parms.full←1
+ :Trap 998
+     {}##.Client.CopyRegistry parms
+     →T.FailsIf 1
+ :Else
+     qdmx←⎕DMX
+     →T.FailsIf~∨/'"full" and "latest" are mutually exclusive'⍷qdmx.EM
+ :EndTrap
+
+ r←T._OK
+⍝Done

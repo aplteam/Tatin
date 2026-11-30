@@ -1,10 +1,17 @@
- RunTests;htmlFilename;log;rc;codeCoverageFlag
+ RunTests;htmlFilename;log;rc;codeCoverageFlag;flag
  codeCoverageFlag←Prepare
  ⍝(rc log)←1 T.RunBatchTests 1
  T.Run 1
 
  :If codeCoverageFlag
+     :If flag←9=##.⎕NC'WindowsToast'
+         ##.WindowsToast.Notify ##.Client.CommTools.SetOnWait 0
+     :EndIf
  :AndIf 0 ##.Client.YesOrNo'View CodeCoverage report?'
      htmlFilename←##.CodeCoverage.ProcessDataAndCreateReport T.codeCoverage.filename
      ##.APLTreeUtils2.GoToWebPage htmlFilename
+ :EndIf
+ :If flag
+     ##.Client.CommTools.UnsetOnWait
+     ##.⎕EX'WindowsToast'
  :EndIf

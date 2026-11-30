@@ -1,4 +1,4 @@
- Cleanup;F;folder;configFolder;rc;msg;res
+ Cleanup ps;F;folder;configFolder;rc;msg;res
  F←##.FilesAndDirs
  :If 0<⎕NC'∆P'  ⍝ ∆P is the server instance
      ∆ShutdownTestServer ⍬
@@ -31,7 +31,10 @@
      {}F.RmDirByForce ∆TEMP_TEST_DATA
      ⎕EX'∆TEMP_TEST_DATA'
  :EndIf
+ :If ~(⊂,ps)∊,¨''⍬
+ :AndIf ~ps.batch
+     ##.Client.CommTools.Pause'Tests got executed, "Cleanup" is done'
+ :EndIf
  ⎕SE.CommTools.UnsetOnWait
  ##.Client.CommTools.UnsetOnWait
- ##.⎕EX'WindowsToast'
 ⍝Done

@@ -1,5 +1,5 @@
 /* MarkAPL's default screen style sheet "Dark" since version 12.0 */
-/* Version 1.0.1 from 2023-12-12 */
+/* Version 1.0.3 from 2024-08-09 */
 
 /* Note that there are some variables embedded as comments which will be replaced
    by MarkAPL. The names are embraced by "<<", so for a variable "foo" it is
@@ -46,7 +46,6 @@ main {
  */
 
 h1 {
-  font-size: 2em;
   margin: 0.67em 0;
 }
 
@@ -71,7 +70,6 @@ hr {
 
 pre {
   font-family: monospace, monospace; /* 1 */
-  font-size: 1em; /* 2 */
 }
 
 /* Text-level semantics
@@ -374,7 +372,6 @@ Also, HTMLPad does not offer color selection on a variable.
   --link-color: #A3A3FF;
   --visited-link-color: hsl(270,70%,85%);
   --pre-background-color: #1A1A1A;
-  --table-code-color: #8B0000;
   --code-color: #FFC266;
   --code-background-color: #1A1A1A;
   --nav-background-color: #4C4C4C;
@@ -400,9 +397,9 @@ Also, HTMLPad does not offer color selection on a variable.
 
 body  {
     margin: 0;
-    font-family: Arial, sans-serif;
+    font-family: Verdana, Arial, "Liberation Sans", sans-serif;
     background-color: #323232;
-    font-size: 18px;
+    font-size: 16px;
     max-width: 900px; /* <<maxwidth>> */
     padding: 0.83em;
     color: #DDD;
@@ -430,7 +427,7 @@ h4 {
 }
 
 h1 {
-    font-size: 1.8em;
+    font-size: 1.5em;
     margin: 0.27em 0 1.11em 0;
 }
 
@@ -445,38 +442,38 @@ h6 > code {
 }
 
 h2 {
-    font-size: 1.44em;
+    font-size: 1.35em;
     margin: 0.55em 0 0.55em 0;
     padding-top: 0.55em;
     border-bottom: 1px solid Silver;
 }
 
-h3 {
-    margin: 0;
-    margin-top: 0.75em;
-    font-size: 1.22em;
-}
-
-nav h3 {
-    font-size: 1.2em;
+nav h2 {
+    font-size: 1.20em;
     margin: 0 0 0.75em 0;
 }
 
+h3 {
+    margin: 0;
+    margin-top: 0.75em;
+    font-size: 1.25em;
+}
+
 h4 {
-    font-size: 1em;
+    font-size: 1.2em;
     margin: 0;
     margin-top: 0.75em;
 }
 
 h5 {
-    font-size: 0.94em;
+    font-size: 1.15em;
     margin: 0;
     margin-top: 0.60em;
     padding:0;
 }
 
 h6 {
-    font-size: 0.88em;
+    font-size: 1em;
     margin: 0;
     margin-top: 0.60em;
     padding:0;
@@ -534,7 +531,7 @@ li {
 }
 
 ul > li {
-    margin-left: 2.5em;
+    margin-left: 1.5em;
 }
 
 ol > li {
@@ -555,8 +552,8 @@ li p {
 }
 
 ul, ol {
-    padding: 0;
-    margin: 0.3em 0.5em 0.5em 0.5em;
+    padding: 0 0 0 1.5em;
+    margin: 0.5em -0.6em;
 }
 
 ul ul,
@@ -564,6 +561,7 @@ ul ol,
 ol ol,
 ol ul {
     margin-top: 0.5em;
+    margin-left: -0.6em;
 }
 
 p {
@@ -574,7 +572,7 @@ p {
 pre {
     position: relative;
     overflow: auto;
-    padding: 0.55em 0.35em 0.55em 0.35em;
+    padding: 0.6em 0.5em;
     margin: 0.55em 0 0.55em 0 !important;
     background-color: #1A1A1A;
     -moz-tab-size: 4;
@@ -602,7 +600,7 @@ pre > code {
 
 th code ,
 td code {
-    color: #8B0000;
+    color: #FFC266;   /* match the amber of ordinary inline code, not red */
     background-color: inherit;
     padding: 0.02em 0.3em;
     border-radius: 5px;
@@ -621,6 +619,11 @@ nav code {
     font-weight: 400;
 }
 
+mark {
+    background-color: #ffd24d;   /* warm gold highlight: reads on the dark ground, echoes the amber accent */
+    color: #1a1a1a;
+}
+
 code {
     font-family: APLFont, monospace;
     color: #FFC266;
@@ -633,34 +636,31 @@ code {
 }
 
 tbody tr:nth-child(even) {
-    background-color: #DAA520;
-    border-bottom: 1px solid Gray;
+    background-color: #3a3a3a;
 }
 
 tbody tr:nth-child(odd) {
-    background-color: #E6BD56;
-    border-bottom: 1px solid Gray;
+    background-color: #323232;
 }
 
 th {
-    background-color: #C3941D;
-    color: black;
-    border-bottom: 1px solid Gray;
+    background-color: #4c4c4c;
+    color: #DDD;
 }
 
 th, td {
-    padding: 0.5em;
-    vertical-align: top;
+    padding: 0.3em 0.8em;
+    font-weight: normal;
+    color: #DDD;
+    border-bottom: 1px solid #474747;
 }
 
 table td + td {
-    border-left:1px solid Gray;
-    border-bottom: 1px solid Gray;
+    border-left: 1px solid #474747;
 }
 
 table th + th {
-    border-left:1px solid Gray;
-    border-bottom: 1px solid Gray;
+    border-left: 1px solid #474747;
 }
 
 table {
@@ -669,30 +669,29 @@ table {
     font-family: APLFont;
     font-size: 1em;
     line-height: 1.0;
-    border: 2px solid Black;
+    border: 1px solid #5a5a5a;
 }
 
 table a {
-    color: blue;
+    color: #A3A3FF;
 }
 
 table a:visited {
-    color: blue;
+    color: hsl(270,70%,85%);
 }
 
 thead th {
-    color: black;
-    background-color: #B68A1B;
+    color: #DDD;
+    background-color: #4c4c4c;
 }
 
 td {
-    color: black;
+    color: #DDD;
 }
 
 tfoot td {
-    color: black;
-    background-color: #B68A1B;
-    font-weight: bold;
+    color: #DDD;
+    background-color: #4c4c4c;
 }
 
 li > table {
@@ -703,16 +702,22 @@ tr  {
     margin: 1.11em;
 }
 
-th {font-weight: bold;}
-
 blockquote {
     border-left: 0.27em solid silver;
     padding: 0 0.25em;
     margin: 0.5em 0.25em 0.80em 0.5em;
 }
 
+blockquote p:first-child {
+    padding-top: 0;
+}
+
+blockquote p:last-child {
+    padding-bottom: 0;
+}
+
 blockquote p {
-    padding: 0 0.25em;
+    padding: 0.25em;
 }
 
 blockquote ul li {
@@ -732,6 +737,7 @@ nav {
     margin: 0.50em 0 1em 0;
     margin-right:0;
     overflow : hidden;
+    font-size: 1em;
 }
 
 nav#main_nav{
@@ -851,9 +857,7 @@ div#footnotes_div ol {
 /* User classes */
 
 .hide {
-  transition: opacity 400ms, display 400ms;
-  opacity: 0;
-  display: none;
+  display: none;   /* instant: animating this class janks the mouse on large TOCs */
 }
 
 .red {color: red;}
@@ -888,6 +892,7 @@ div.leanpub {
     display: grid;
     grid-template-columns: auto 1fr;
     grid-gap: 10px;
+    align-items: center;   /* vertically centre the icon with the adjacent text */
 }
 
 div.leanpub p:first-child,
@@ -900,8 +905,8 @@ div.leanpub ol:first-child {
 }
 
 div.leanpub_A {
-    border: 1px solid black;
-    background-color: #4C004C;
+    border: 1px solid silver;
+    background-color: #3c3c3c;
     padding: 0.55em;
     margin: 1.11em 0 0.83em 0;
     color: #DDD;
@@ -958,7 +963,12 @@ div.leanpub p {
 }
 
 span.leanpub_code {
-    color: Red;
+    font-family: APLFont, monospace;
+    color: #FFC266;
+    background-color: #1A1A1A;
+    padding: 0.02em 0.3em;
+    border-radius: 5px;
+    white-space: nowrap;
 }
 
 div.leanpub p {
@@ -988,7 +998,7 @@ div.accordion {
     border: 1px solid silver;
     padding: 0;
     margin: 0.5em 0;
-    background-color: #4C004C;
+    background-color: #3c3c3c;
 }
 
 div.accordion > div {
@@ -1009,7 +1019,7 @@ div.collapsible {
     border: 1px solid silver;
     padding: 0.5em;
     margin: 0.5em 0;
-    background-color: #4C004C;
+    background-color: #3c3c3c;
 }
 
 div.collapsible p,
@@ -1022,18 +1032,18 @@ div.collapsible table {
 
 ul.checkboxes {
   list-style: none;
-  margin-left: -2em;
-  padding-left: 0;
+  margin-left: 0;
+  padding-left: 0em;
 }
 
 li {
   text-indent: 0;
   padding-left: 0;
   line-height: 1.4;
+  margin-left: 4em;
 }
 
 ul.checkboxes > li::before {content: "☐ ";}
-
 ul.checkboxes > li.checked::before {content: "☒ ";}
 
 pre > button {
@@ -1042,7 +1052,9 @@ pre > button {
   right: 5px;
   font-size: 0.8em;
   padding: 0.15em;
-  border: 1.25px solid #232326;
+  color: #DDD;
+  background-color: #1A1A1A;
+  border: 1.25px solid #1A1A1A;
   border-top-left-radius: 6px;
   border-top-right-radius: 6px;
   border-bottom-right-radius: 6px;
@@ -1051,15 +1063,23 @@ pre > button {
 
 pre button:hover {
   cursor: pointer;
-  background-color: #BCBABB;
+  color: #FFFFFF;   /* brighten the icon on hover; background stays put */
+}
+
+/* The copy-button icon uses currentColor, so it must not get the light backing */
+/* that the global svg rule adds for the (black-drawn) LeanPub icon.             */
+pre > button svg {
+  background-color: transparent;
+  padding: 0;
 }
 
 #main_nav {
   position: relative;
+  overflow: visible;   /* let the TOC overlay escape the nav box */
 }
 
 #main_nav h2 {
-    font-size: 1.45em;
+    font-size: 1.2em;
     margin: 0;
     padding: 0.5em 0.5em 0em 0.5em;
     border-bottom: 0px solid Silver;
@@ -1067,7 +1087,7 @@ pre button:hover {
 
 #toc-toggle {
   position: absolute;
-  top: 1.4em;
+  top: 1.1em;
   right: 1em;
   border-top-left-radius: 6px;
   border-top-right-radius: 6px;
@@ -1078,6 +1098,26 @@ pre button:hover {
     margin: 1em 1em 0.25em 0;
 }
 
+/* Default is in normal flow (open on load, clean intro). Once the user toggles
+   the TOC, JS adds `.floating` so it becomes an out-of-flow overlay and further
+   toggles don't re-composite the whole page (which janked large docs badly). */
+#toc-list.floating {
+    position: absolute;
+    left: 12.5%;   /* centred and narrower than the page, so it is obvious */
+    width: 75%;    /* that the TOC covers part of the document            */
+    top: 100%;
+    z-index: 100;
+    max-height: 80vh;
+    overflow: auto;
+    margin: 0;
+    padding: 0.5em 1em;
+    box-sizing: border-box;
+    background-color: #4C4C4C;
+    border: 1px solid Silver;
+    border-radius: 6px;
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.45);
+}
+
 sup, sub {
     text-decoration: none;
 }
@@ -1085,5 +1125,28 @@ sup, sub {
 svg {
     padding: 0.5em;
     background-color: #CCCCFF;
+}
+
+/* The LeanPub icon is drawn in black; recolour it light so it needs no light box. */
+div.leanpub > svg {
+    padding: 0;
+    background-color: transparent;
+}
+
+div.leanpub > svg g {
+    fill: #DDD;
+}
+
+/* Narrow viewports (phones): the layout is already fluid, so only tame the few
+   things that can be wider than the screen. */
+@media (max-width: 600px) {
+    table {
+        display: block;
+        overflow-x: auto;
+        max-width: 100%;
+    }
+    pre {
+        overflow-x: auto;
+    }
 }
 

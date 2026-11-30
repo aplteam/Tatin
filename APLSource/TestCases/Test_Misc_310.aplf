@@ -1,0 +1,24 @@
+ r←Test_Misc_310(stopFlag batchFlag);⎕TRAP;home;pkgs;source;targets;target;list1;list2;different
+⍝ Assets/MarkAPL/Files/ and the test server's copy, TestServer/Server/Assets/MarkAPL/Files/, must hold exactly
+⍝ what the Files/ folder of the MarkAPL package in packages/ holds.\
+⍝ `Admin.CopyPackagesToAPLSource` takes care of the first, `Admin.Make` of the second (it ends with
+⍝ `UpdateTestServerAssets`); this test catches a copy that was missed or changed by hand.
+ ⎕TRAP←(999 'C' '. ⍝ Deliberate error')(0 'N')
+ r←T._Failed
+
+ home←##.CiderConfig.HOME
+ pkgs←F.ListDirs home,'/packages/aplteam-MarkAPL-*'
+ ('Expected exactly one MarkAPL package in packages/, found ',⍕≢pkgs)Assert 1=≢pkgs
+ source←(⊃pkgs),'/Files/'
+ list1←∆ListFileNames source
+ targets←home∘,¨'/Assets/MarkAPL/Files/' '/TestServer/Server/Assets/MarkAPL/Files/'
+ :For target :In targets
+     list2←∆ListFileNames target
+     →T.FailsIf 0<≢list1~list2           ⍝ Missing in target
+     →T.FailsIf 0<≢list2~list1           ⍝ No longer part of MarkAPL
+     different←list1/⍨(source∘,¨list1){(⊃⎕NGET ⍺ 1)≢⊃⎕NGET ⍵ 1}¨target∘,¨list1
+     →T.FailsIf 0<≢different
+ :EndFor
+
+ r←T._OK
+⍝Done

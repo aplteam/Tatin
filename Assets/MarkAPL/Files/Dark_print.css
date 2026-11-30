@@ -1,5 +1,5 @@
 /* MarkAPL's default print style sheet (since 12.0) */
-/* Version 1.0.2 from 2024-01-29 */
+/* Version 1.0.3 from 2024-08-09 */
 
 @page {
     margin: 25mm 20mm 25mm 20mm;
@@ -157,11 +157,17 @@ pre code {
      overflow: hidden;
 }
 
+mark {
+    background-color: transparent;
+    font-weight: bold;
+    font-style: italic;
+}
+
 code {
     font-family: APLFont, monospace;
     line-height: 1.2;
     font-size: 1em;
-    color: #950000;
+    color: black;
     padding: 0 2pt;
     border: 1pt solid silver;
     white-space: nowrap;
@@ -305,10 +311,10 @@ label {
     padding-left: 10pt;
 }
 
-a.external_link::before {content: " 🔗 ";}
-a.bookmark_link::before {content: " ➯";}
+a.external_link::before {content: " 🔗\FE0E\0020";}   /* VS15 forces the monochrome glyph so it prints black */
+a.bookmark_link::before {content: " ➯ ";}
 
-a.mailto_link::before {content:" ✉"}
+a.mailto_link::before {content:" ✉ "}
 
 nav a.bookmark_link {font-style: normal;}
 
@@ -337,6 +343,8 @@ div#footnotes_div {page-break-inside: avoid;}
 /* User classes */
 
 .no_print {display: none;}
+
+.hide {display: none;}
 
 .print {display: block;}
 
@@ -369,7 +377,7 @@ div.leanpub {
     display: grid;
     grid-template-columns: auto 1fr;
     grid-gap: 10pt;
-    align-items: top;
+    align-items: center;   /* vertically centre the icon with the adjacent text */
 }
 
 div.leanpub_A {
@@ -430,7 +438,13 @@ div.leanpub img {
 }
 
 span.leanpub_code {
-    font-weight: bold;
+    font-family: APLFont, monospace;
+    font-weight: normal;
+    color: black;
+    padding: 0 2pt;
+    border: 1pt solid silver;
+    border-radius: 5px;
+    white-space: nowrap;
 }
 
 div.leanpub p {
@@ -495,6 +509,10 @@ summary {
     display: block;
 }
 
+summary::before {
+    content: "\25BE  ";   /* leading down-triangle: collapsibles are printed expanded */
+}
+
 div.collapsible {
         border: 1pt solid silver;
         padding: 0.5em;
@@ -512,24 +530,27 @@ div.collapsible table {
 ul.checkboxes {
     list-style: none;
     margin-left: -2rem;
-    padding-left: 0;
+    padding-left: 1.5rem;
 }
 
 li {
-    padding-left: 1rem;
+    padding-left: 0;
     text-indent: 0;
 }
 
 ul.checkboxes > li::before {content: "☐ ";}
 ul.checkboxes > li.checked::before {content: "☒ ";}
+ul.checkboxes > li {
+    margin-bottom: 1pt;
+}
 
 pre > button {display: none;}
 
 #toc-toggle {display: none;}
+#toc-list {display: block !important;}  /* beat a collapsed screen state's inline display:none */
 
 #main_nav h2 {
     margin: 0;
     padding: 0.5em 1em;
     border-bottom: 1pt solid silver;
-}
 }

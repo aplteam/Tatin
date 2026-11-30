@@ -1,12 +1,13 @@
-/* This was MarkAPL's default print style sheet until version 12.0 */
-/* Version 3.0 from 2023-12-06 */
+/* MarkAPL "Modern" print style sheet.                                         */
+/* Shares the proven readable print baseline (black-on-white, hidden screen     */
+/* chrome, page-break control) and carries the Modern theme's sans-serif type.  */
 
 @page {
     margin: 25mm 20mm 25mm 20mm;
 }
 
 body  {
-    font-family: "Bookman Old Style", "Callisto MT", Bookman,"Goudy Old Style", Garamond, serif;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif;
     font-size: 9pt;
     line-height: 1.2;
 }
@@ -31,7 +32,7 @@ h4,
 h5,
 h6 {
     color: black;
-    font-family: "Century Gothic", Verdana, "Sans";
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif;
     page-break-after: avoid;
 }
 
@@ -154,12 +155,19 @@ pre code {
      white-space: pre-wrap;
 }
 
+mark {
+    background-color: transparent;
+    font-weight: bold;
+    font-style: italic;
+}
+
 code {
     font-family: APLFont, monospace;
     line-height: 1.2;
     font-size: 9pt;
-    color: #950000;
-    padding: 3pt 0;
+    color: black;
+    border: 1pt solid silver;   /* boxed inline code reads better on paper than colour */
+    padding: 0 3pt;
     white-space: nowrap;
 }
 
@@ -292,10 +300,10 @@ label {
     padding-left: 10pt;
 }
 
-a.external_link::before {content: " 🔗 ";}
-a.bookmark_link::before {content: " ➯";}
+a.external_link::before {content: " 🔗\FE0E\0020";}   /* VS15 forces the monochrome glyph so it prints black */
+a.bookmark_link::before {content: " ➯ ";}
 
-a.mailto_link::before {content:" ✉"}
+a.mailto_link::before {content:" ✉ "}
 
 nav a.bookmark_link {font-style: normal;}
 
@@ -355,7 +363,8 @@ div.leanpub {
     page-break-inside: avoid;
     display: grid;
     grid-template-columns: auto 1fr;
-    grid-gap: 10px;    
+    grid-gap: 10px;
+    align-items: center;   /* vertically centre the icon with the adjacent text */
 }
 
 div.leanpub_A {
@@ -476,6 +485,10 @@ summary {
     display: block;
 }
 
+summary::before {
+    content: "\25BE  ";   /* leading down-triangle: collapsibles are printed expanded */
+}
+
 div.collapsible {
         border: 1pt solid silver;
         padding: 0.5em;
@@ -493,11 +506,11 @@ div.collapsible table {
 ul.checkboxes {
     list-style: none;
     margin-left: -2rem;
-    padding-left: 0;
+    padding-left: 1rem;
 }
 
 li {
-    padding-left: 1rem;
+    padding-left: 0.25rem;
     text-indent: 0;
 }
 
@@ -508,9 +521,22 @@ pre > button {display: none;}
 
 #toc-toggle {display: none;}
 
+/* TOC is always printed; every level at the paragraph font size; depth shown by indentation only */
+#toc-list {display: block !important;}  /* beat a collapsed screen state's inline display:none */
+
+#toc-list,
+#toc-list li,
+#toc-list a {
+    font-size: 9pt;
+    font-weight: normal;
+}
+
+#toc-list ul {
+    margin-left: 12pt;
+}
+
 #main_nav h2 {
     margin: 0;
     padding: 0.5em 1em;
     border-bottom: 1pt solid silver;
-}
 }

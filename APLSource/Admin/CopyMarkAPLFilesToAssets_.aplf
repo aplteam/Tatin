@@ -1,0 +1,22 @@
+ {r}←dry CopyMarkAPLFilesToAssets_ pkg;F;source;target
+⍝ Called by `CopyPackagesToAPLSource`. `pkg` is the folder of the MarkAPL package in packages/.\\
+⍝ Assets/MarkAPL/Files/ must hold exactly what MarkAPL's Files/ folder holds: `Admin.CreateUserCommandsReference`
+⍝ takes its style sheets from there, and a Make copies them into Dist/. When the two differ, Assets/MarkAPL/Files/ is
+⍝ replaced by a copy of MarkAPL's Files/ folder, unless `dry` is 1. Files MarkAPL no longer has are removed.\\
+⍝ What happened is printed to the session.
+ r←⍬
+ F←##.FilesAndDirs
+ source←pkg,'/Files'
+ target←##.CiderConfig.HOME,'/Assets/MarkAPL/Files'
+ ⍞←'Processing <Assets/MarkAPL/Files> ...'
+ :If F.IsDir target
+ :AndIf CompareFolders source target
+     ⍞←'; Unchanged',⎕UCS 13
+ :Else
+     :If ~dry
+         {}F.RmDirByForce target
+         (##.CiderConfig.HOME,'/Assets/MarkAPL/')⎕NCOPY source
+     :EndIf
+     ⍞←'; Copied from ',pkg,(⎕UCS 13),'  >>> Updated!',⎕UCS 13
+ :EndIf
+⍝Done

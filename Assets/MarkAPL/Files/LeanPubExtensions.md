@@ -34,6 +34,8 @@ Starting from version 3.6, `MarkAPL` has incorporated support for LeanPub extens
 
 Let's explore these extensions in detail.
 
+A LeanPub extension on the very first line of a document is not recognised.
+
 
 1. Highlighting Code
 -----------------
@@ -41,7 +43,7 @@ Let's explore these extensions in detail.
 Code highlighting involves using leanpub-start-insert and leanpub-end-insert tags as illustrated here:
 
 ~~~
-life←{↑1 ⍵∨.∧3 4=+/,¯1 0 1∘.⊖¯1 0 1∘.⌽⊂⍵)
+life←{↑1 ⍵∨.∧3 4=+/,¯1 0 1∘.⊖¯1 0 1∘.⌽⊂⍵}
 \leanpub-start-insert
 primeNumbers←{{⍵/⍨2=+⌿0=⍵∘.|⍵}⍳⍵}100
 \leanpub-end-insert
@@ -53,14 +55,14 @@ Note that the leanpub-*-insert strings in the code block above are visible but h
 Without the escape character, the result would be:
 
 ~~~
-life←{↑1 ⍵∨.∧3 4=+/,¯1 0 1∘.⊖¯1 0 1∘.⌽⊂⍵)
+life←{↑1 ⍵∨.∧3 4=+/,¯1 0 1∘.⊖¯1 0 1∘.⌽⊂⍵}
 leanpub-start-insert
 primeNumbers←{{⍵/⍨2=+⌿0=⍵∘.|⍵}⍳⍵}100
 leanpub-end-insert
 dropLeadingBlanks←{(∨\' '≠⍵)/⍵}
 ~~~
 
-On the screen the line in question is highlighted by colour; when printed it is bold.
+On the screen the line in question is highlighted by colour; when printed it is bold, except with the "Dark" theme, where it gets a border instead.
 
 
 2. Asides or Text Boxes
@@ -89,7 +91,7 @@ A>
 A> #### Examples:
 A>
 A> ~~~
-A> {(+⌿⍵}÷≢⍵}
+A> {(+⌿⍵)÷≢⍵}
 A> ~~~
 A>
 A> * List item 1
@@ -109,7 +111,7 @@ A>
 A> #### Examples:
 A>
 A> ~~~
-A> {(+⌿⍵}÷≢⍵}
+A> {(+⌿⍵)÷≢⍵}
 A> ~~~
 A>
 A> * List item 1
@@ -121,9 +123,9 @@ A> Inline markup is available, too: **bold**, _italic_, `code`, whatever.
 
 Notes:
 
-* In case you specify a level-1 (`<h1>`) or a level-2 (`<h2>`) header in an Aside on the first line it will be converted to a level-3 header (`<h3>`) anyway. The reason is that many screenreaders read out all `<h1>` and all `<h2>` tags. Therefore the W3C recommends to not use headers of the levels 1 and 2 except they really are such headers.
+* Any level-1 (`<h1>`) or level-2 (`<h2>`) header in an Aside will be converted to a level-3 header (`<h3>`), wherever it appears in the Aside. The reason is that many screenreaders read out all `<h1>` and all `<h2>` tags. Therefore the W3C recommends not using headers of the levels 1 and 2 unless they really are such headers.
 
-  However, later headers are not changed, so you are in charge to give them the correct level.
+  Headers of the levels 3 to 6 are not changed, so you are in charge to give them the correct level.
 
 * Headers defined in an Aside do not make it into the table-of-contents, and therefore they don't show in Meddy's tree view --- representing the TOC --- either.
 
@@ -139,10 +141,9 @@ Specialties are embraced by empty lines in Markdown. LeanPub offers special mark
 * Errors
 * Warnings
 * Questions
+* Tips
 
 Detailed examples of each specialty are provided in the text.
-
-~~A word of warning: making use of the specialties prevents any HTML document created by `MarkAPL` from being truly stand-alone; the icons have to come from somewhere. However, by default they are referred to as a URL pointing to a web address (see `MarkAPL`'s `leanpubIconsUrl` parameter), so when you have an Internet connection it will work fine.~~
 
 With version 12.0 the PNGs used as icons were converted into SVGs; they will be injected into the document if required, so the document is truly stand-alone even when LeanPub icons are used.
 
@@ -224,7 +225,7 @@ X> Do this!
 X> #### Second
 X> Do that! Random text with a couple of words. Random text with a couple of words. Random text with a couple of words. Random text with a couple of words. Random text with a couple of words. 
 X> ~~~
-X> {(+⌿⍵}÷≢⍵}
+X> {(+⌿⍵)÷≢⍵}
 X> ~~~
 
 ### Errors
@@ -232,12 +233,12 @@ X> ~~~
 This:
 
 ```
-E> Errors exists only to be made. Off we go!
+E> Errors exist only to be made. Off we go!
 ```
 
 results in:
 
-E> Errors exists only to be made. Off we go!
+E> Errors exist only to be made. Off we go!
 
 More complex:
 
@@ -260,7 +261,7 @@ W> Warnings: don't use the LeanPub extension too often.
 More complex:
 
 W> # A word of warning
-W> Using the LeanPub extensions heavily it unlikely to be a good idea.
+W> Using the LeanPub extensions heavily is unlikely to be a good idea.
 
 ### Questions
 
@@ -301,20 +302,30 @@ T> Using the debugger is an invaluable resource for identifying the cause of bug
 Behind the scenes
 -----------------
 
-All Leanpub extensions are converted into HTML independently from processing the main document. The HTML then replaces the Markdown as a one-line HTML block. If necessary additional empty lines are inserted in order to keep the rows in line with the original ones. 
+All Leanpub extensions are converted into HTML independently from processing the main document. The HTML then replaces the Markdown as an HTML block. If necessary additional empty lines are inserted in order to keep the rows in line with the original ones. 
 
 Because HTML blocks are left alone when the actual Markdown is processed that works pretty well. There is one downside however: since empty lines define the end of an HTML block, any empty lines within a LeanPub extension are converted into `&nbsp;` which in HTML speak is a non-breakable space.
 
-As a side effect, multi-line code blocks loose their newline characters because the HTML is converted into a single line. For that reason `<br>` tags are inserted to preserve those newlines.
+That includes empty lines in a code block within a LeanPub extension; all its other lines stay as they are.
 
-This document refers to version 12.0 of `MarkAPL`.
+This document refers to version 16.0 of `MarkAPL`.
 
 Kai Jaeger ⋄ 2020-10-31
 
-Last Update: 2023-12-10
+Last Update: 2026-10-31
 
 
 [^leanPub]: <http://LeanPub.com>
+
+
+
+
+
+
+
+
+
+
 
 
 

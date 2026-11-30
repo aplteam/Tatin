@@ -1,0 +1,7 @@
+ r←∆ListFileNames path;names;types
+⍝ Returns the names (with extension but without path) of all files in the folder `path`, sorted.
+⍝ Sub-folders are ignored. `path` must end with a slash.
+ (names types)←0 1 ⎕NINFO⍠1⊢path,'*'
+ r←{⊃,/1↓⎕NPARTS ⍵}¨(2=types)/names
+ r←r[⍋⎕C↑r]
+⍝Done

@@ -8,6 +8,7 @@
 ⍝ only when the package was loaded by Tatin. Therefore every `Version` function that reads `TatinVars.CONFIG`
 ⍝ is replaced in the copy by one that returns the version from the package's `apl-package.json` as a
 ⍝ constant. Any other `Version` function is left alone.\\
+⍝ MarkAPL's Files/ folder is also copied to Assets/MarkAPL/Files/; see `CopyMarkAPLFilesToAssets_`.\\
 ⍝ A detailed report is printed to the session.\\
 ⍝ The optional left argument `dry` defaults to 0. When a 1 is passed as left argument, all actions are reported
 ⍝ but not really executed.\\
@@ -66,6 +67,9 @@
              ⍞←(⎕UCS 13),'  >>> Updated!',⎕UCS 13
          :EndIf
          {}F.RmDirByForce tempPath
+     :EndIf
+     :If 'MarkAPL'≡name
+         {}dry CopyMarkAPLFilesToAssets_ pkg
      :EndIf
  :EndFor
  :If dry

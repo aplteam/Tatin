@@ -10,20 +10,20 @@
 
  res←∆RequestCopyRegistry'versions=all&dependencies=0'
  →T.PassesIf 200=res.StatusCode
- all←⎕JSON res.Content
+ all←⎕JSON⍠('Dialect' 'JSON5')⊢res.Content
  res←∆RequestCopyRegistry'versions=major&dependencies=0'
  →T.PassesIf 200=res.StatusCode
- major←⎕JSON res.Content
+ major←⎕JSON⍠('Dialect' 'JSON5')⊢res.Content
  →T.PassesIf(≢all)>≢major
 
  res←∆RequestCopyRegistry'dependencies=0'
  →T.PassesIf 200=res.StatusCode
- legacyAll←⎕JSON res.Content
+ legacyAll←⎕JSON⍠('Dialect' 'JSON5')⊢res.Content
  →T.PassesIf all≡legacyAll
 
  res←∆RequestCopyRegistry'latest&dependencies=0'
  →T.PassesIf 200=res.StatusCode
- legacyMajor←⎕JSON res.Content
+ legacyMajor←⎕JSON⍠('Dialect' 'JSON5')⊢res.Content
  →T.PassesIf major≡legacyMajor
 
  r←T._OK

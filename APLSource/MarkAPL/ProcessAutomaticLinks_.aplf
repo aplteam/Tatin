@@ -1,16 +1,20 @@
- r←ProcessAutomaticLinks_ txt;link;trailer;sa
+ r←ProcessAutomaticLinks_ txt;link;trailer;sa;text
+⍝ `txt` starts with "<". If that is an automatic link like <https://x.com> it is turned into an `<a>` tag.
+⍝ The visible text of the link is the address itself, so any `*`, `_` and `~` in it get escaped:
+⍝ the passes for inline markup that follow must not take them for markers.
  (link trailer)←{i←⍵⍳'>' ⋄ (i↑⍵)(i↓⍵)}txt
  link←¯1↓1↓link
  sa←GetSpecialAttributes link
  link←sa DropSpecialAttributes link
+ text←'[\*_~]'⎕R'\\\0'⊣link
  :If IsHTTP link
  :OrIf IsFTP link
  :OrIf IsFileProtocol link
-     r←(sa{'<a href="',⍵,'" class="external_link"',⍺,'>',⍵,'</a>'}link),trailer
+     r←'<a href="',link,'" class="external_link"',sa,'>',text,'</a>',trailer
  :ElseIf IsMailTo link
-     r←(sa{'<a href="',⍵,'" class="mailto_link"',⍺,'>',({⍵↓⍨⍵⍳':'}link),'</a>'}link),trailer
+     r←'<a href="',link,'" class="mailto_link"',sa,'>',(text↓⍨text⍳':'),'</a>',trailer
  :ElseIf '@'∊link
-     r←(sa{'<a href="mailto:',⍵,'" class="mailto_link"',⍺,'>',⍵,'</a>'}link),trailer
+     r←'<a href="mailto:',link,'" class="mailto_link"',sa,'>',text,'</a>',trailer
  :Else
      r←txt
  :EndIf

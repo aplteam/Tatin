@@ -15,7 +15,9 @@
  ns←RedirectToCustomIDs ns
  ns←ReplaceLinkIDs ns
  ns←ReportLinks ns
- ns←InjectFootNotes ns
+ :If ns.injectFootnotes                  ⍝ Not for a blockquote: the enclosing document takes over its footnotes
+     ns←InjectFootNotes ns
+ :EndIf
  ns←HandleAbbreviations ns
  ns←CheckInternalLinks ns
  ns←CheckForInvalidFootnotes2 ns

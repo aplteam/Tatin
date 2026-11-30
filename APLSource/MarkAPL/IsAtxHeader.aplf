@@ -1,0 +1,11 @@
+ IsAtxHeader←{
+⍝ Returns 1 when ⍵, a single line of Markdown, is an ATX header like "## Caption": up to three leading
+⍝ spaces, one to six `#`, a blank, and a caption that still holds something other than `#` once any
+⍝ special attributes are dropped. Used by `ProcessATX_Header` and `ScanForPara`, which must agree.
+     '#'≠⊃A.DLB ⍵:0
+     3<+/∧\' '=⍵:0
+     ~(+/∧\'#'=A.DLB ⍵)∊⍳6:0
+     ' '≠⊃(A.DLB ⍵)~'#':0                           ⍝ The first char after the # must be a blank
+     txt←(GetSpecialAttributes ⍵)DropSpecialAttributes ⍵
+     '#'∨.≠txt~' '
+ }

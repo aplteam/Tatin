@@ -8,6 +8,7 @@
  :AndIf 0≠≢ind←⍸'[^'⍷html
      ids←ind{{⍵↑⍨⍵⍳']'}(⍺+1)↓⍵}¨⊂html                       ⍝ Includes the closing "]" if there is one
      ids←¯1↓¨({(']'=⊃⌽⍵)∧~'<'∊⍵}¨ids)/ids                    ⍝ Without a "]" of its own it's just text, not a reference
+     ids←∪ids                                               ⍝ Once per ID, however often it is used
      ns.report,←{
          0=≢⍵:'Warning: footnote reference without an ID: "[^]"'
          'Warning: invalid footnote: ',⍵

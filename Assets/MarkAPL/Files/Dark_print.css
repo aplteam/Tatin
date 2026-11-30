@@ -102,7 +102,7 @@ li {
 }
 
 ul > li, ol > li {
-    margin: 0 0 0 15pt;
+    margin-left: 15pt;
 }
 
 li ul {
@@ -132,6 +132,14 @@ ol {
 ul,
 ol {
     margin-top: 0;
+}
+
+/* Two lists that follow each other directly get a gap, so they do not look like one */
+ul + ul,
+ul + ol,
+ol + ul,
+ol + ol {
+    margin-top: 6pt;
 }
 
 pre {
@@ -228,11 +236,16 @@ blockquote {
     border-left: 5pt solid silver;
     padding-left: 5pt;
     margin: 8pt 3pt 8pt 8pt;
-    margin: 0.5em 0.2em 0.5em 0.5em;
+    margin: calc(0.5em + 3pt) 0.2em 0.5em 0.5em;    /* Top: bottom margin + the 3pt padding-top of a following paragraph */
 }
 
 blockquote p {
     padding: 0 0.25em;
+}
+
+/* Two paragraphs in a blockquote need a gap: the rule above zeroes their top padding */
+blockquote p + p {
+    padding-top: 3pt;
 }
 
 nav {
@@ -527,21 +540,25 @@ div.collapsible table {
         margin-block-end: 0.1em;
 }
 
-ul.checkboxes {
-    list-style: none;
-    margin-left: -2rem;
-    padding-left: 1.5rem;
-}
-
 li {
     padding-left: 0;
     text-indent: 0;
 }
 
-ul.checkboxes > li::before {content: "☐ ";}
-ul.checkboxes > li.checked::before {content: "☒ ";}
-ul.checkboxes > li {
-    margin-bottom: 1pt;
+/* A check box takes the place of the bullet, so its text lines up with that of an ordinary item */
+li.checkbox {
+    list-style: none;
+}
+
+li.checkbox::before {
+    content: "☐";
+    display: inline-block;
+    width: 1.3em;
+    margin-left: -1.3em;
+}
+
+li.checkbox.checked::before {
+    content: "☒";
 }
 
 pre > button {display: none;}

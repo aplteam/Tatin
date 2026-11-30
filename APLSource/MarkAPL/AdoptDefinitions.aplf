@@ -1,0 +1,18 @@
+ ns←ns AdoptDefinitions ns2;id;value;ind
+⍝ The contents of a blockquote is processed as a document of its own, in `ns2`. Definitions found there
+⍝ belong to the whole document however (as in CommonMark), so link references, abbreviations and `[data]:`
+⍝ definitions are added to `ns`. They are applied by the final passes of `Process` over `ns.html`, which by
+⍝ then holds the HTML of the blockquote as well.
+⍝ For `[data]:` the last definition wins, as it does elsewhere.
+ ns.linkRefs,←ns2.linkRefs
+ ns.abbreviations⍪←ns2.abbreviations
+ ns.footnoteDefs⍪←ns2.footnoteDefs               ⍝ `ns2` did not inject them (`injectFootnotes` is 0)
+ :For id value :In ns2.data
+     ind←(⊃¨ns.data)⍳⊂id
+     :If ind≤≢ns.data
+         ns.data[ind]←⊂id value
+         ns.report,←⊂'Warning: data definition in a blockquote: "',id,'" is already defined; the last one wins'
+     :Else
+         ns.data,←⊂id value
+     :EndIf
+ :EndFor

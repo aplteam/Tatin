@@ -1,0 +1,26 @@
+ r←SplitDefinitions lines;line;newPara;dd
+⍝ `lines` are the lines of all definitions that belong to one term, empty lines included.
+⍝ Returns one item per definition (a line that starts with ": "), each a vector of paragraphs:
+⍝ * A line that does not start with ": " continues the paragraph above it (lazy continuation).
+⍝ * After an empty line it starts a new paragraph of the same definition.
+⍝ The lines of a paragraph are joined by `CompilePara`, so a trailing `\` becomes a line break.
+ r←⍬
+ newPara←0
+ :For line :In lines
+     :If 0=≢line~' '
+         newPara←1
+     :ElseIf ':'=⊃A.DLB line
+         r,←⊂,⊂,⊂A.DLB{⍵↓⍨⍵⍳':'}line
+         newPara←0
+     :ElseIf 0<≢r
+         dd←⊃⌽r
+         :If newPara
+             dd,←⊂,⊂A.DLB line
+         :Else
+             ((≢dd)⊃dd),←⊂A.DLB line
+         :EndIf
+         r[≢r]←⊂dd
+         newPara←0
+     :EndIf
+ :EndFor
+ r←CompilePara¨¨r

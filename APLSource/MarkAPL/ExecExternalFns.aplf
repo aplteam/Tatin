@@ -26,6 +26,9 @@
              :If ¯1=×≡result
                  ns.report,←⊂'External function <',fns,'> is niladic but must not!'  ⍝ Only this can explain a negative result
                  result←''
+             :ElseIf ~IsValidFnsResult result
+                 ns.report,←⊂'External function <',fns,'> returned an invalid result: it must be text or a vector of text vectors'
+                 result←''
              :EndIf
          :Else
              qdmx←⎕DMX

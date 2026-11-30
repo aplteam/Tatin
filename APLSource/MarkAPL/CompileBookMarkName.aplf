@@ -7,15 +7,18 @@
      r←GetIdFromSpecialAttributes specialAttrs
      0≠≢r:{{⍵↑⍨¯1+⍵⍳'"'}⍵↓⍨⍵⍳'"'}r
      r←txt
-     r←'&[A-Za-z]*;'⎕R''⊢r                 ⍝ Remove HTML entities (&{word}; only)
+     r←'&([A-Za-z][A-Za-z0-9]*|#[0-9]+|#[xX][0-9A-Fa-f]+);'⎕R''⊢r   ⍝ Remove HTML entities, named and numeric ones
      r←'<.+?>'⎕R''⊣r                       ⍝ Remove everything between <>
+     r←'!\[[^\]]*\]\([^)]*\)'⎕R''⊣r          ⍝ Remove images: `![alt](url)`
+     r←'\[([^\]]*)\]\([^)]*\)' '\[([^\]]*)\]\[[^\]]*\]'⎕R'\1' '\1'⊣r ⍝ Keep the text of links: `[text](url)` and `[text][id]`
      r←RemoveHTML r
      r←'\[.*\]'⎕R''⊣r                      ⍝ Remove everything between []
      r←'\(.*\)'⎕R''⊣r                      ⍝ Remove everything between ()
      allowed←' ∆⍙⎕_-',⎕D,⎕A,⎕C ⎕A          ⍝ `⎕` keeps ⎕SE apart from SE
      r←(r∊allowed)/r                       ⍝ Remove invalid characters
      r←A.DLB r                             ⍝ A leading blank would stop the removal of leading digits
-     r←allowed{⍵↓⍨+/∧\~⍵∊⍺~⎕D}⍣(~bookmarkMayStartWithDigit)⊣r ⍝ Remove all leading digits if ~bookmarkMayStartWithDigit
+     s←r↓⍨+/∧\r∊⎕D,' -'                   ⍝ Without leading digits, blanks and hyphens
+     r←(1+bookmarkMayStartWithDigit∨0=≢s)⊃s r ⍝ Unless digits may lead, or nothing would be left
      r←A.DLB A.DTB r                           ⍝ Remove leading and trailing blanks
      r←{0=≢⍵:⍵ ⋄ (⊃⍵)∊'∆⍙⎕_',⎕D,⎕A,⎕C ⎕A:⍵ ⋄ ∇ 1↓⍵}r
      ((' '=r)/r)←'-'                       ⍝ Replace remaining blanks by hyphens

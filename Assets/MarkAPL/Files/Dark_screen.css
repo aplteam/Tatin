@@ -527,7 +527,7 @@ li > ol {
 
 li {
     margin-left: 1.38em;
-    margin-bottom: 0.5em;
+    margin-bottom: 0.44em;
 }
 
 ul > li {
@@ -553,7 +553,7 @@ li p {
 
 ul, ol {
     padding: 0 0 0 1.5em;
-    margin: 0.5em -0.6em;
+    margin: 0.62em -0.6em;
 }
 
 ul ul,
@@ -562,6 +562,15 @@ ol ol,
 ol ul {
     margin-top: 0.5em;
     margin-left: -0.6em;
+    margin-bottom: 0.5em;
+}
+
+/* Two lists that follow each other directly get a gap, so they do not look like one */
+ul + ul,
+ul + ol,
+ol + ul,
+ol + ol {
+    margin-top: 1.2em;
 }
 
 p {
@@ -705,7 +714,7 @@ tr  {
 blockquote {
     border-left: 0.27em solid silver;
     padding: 0 0.25em;
-    margin: 0.5em 0.25em 0.80em 0.5em;
+    margin: 1.4em 0.25em 0.80em 0.5em;    /* Top: 0.8em + the 0.6em padding-top of a following paragraph */
 }
 
 blockquote p:first-child {
@@ -1030,12 +1039,6 @@ div.collapsible table {
     margin-block-end: 0.1em;
 }
 
-ul.checkboxes {
-  list-style: none;
-  margin-left: 0;
-  padding-left: 0em;
-}
-
 li {
   text-indent: 0;
   padding-left: 0;
@@ -1043,8 +1046,21 @@ li {
   margin-left: 4em;
 }
 
-ul.checkboxes > li::before {content: "☐ ";}
-ul.checkboxes > li.checked::before {content: "☒ ";}
+/* A check box takes the place of the bullet, so its text lines up with that of an ordinary item */
+li.checkbox {
+    list-style: none;
+}
+
+li.checkbox::before {
+    content: "☐";
+    display: inline-block;
+    width: 1.3em;
+    margin-left: -1.3em;
+}
+
+li.checkbox.checked::before {
+    content: "☒";
+}
 
 pre > button {
   position: absolute;
@@ -1064,13 +1080,6 @@ pre > button {
 pre button:hover {
   cursor: pointer;
   color: #FFFFFF;   /* brighten the icon on hover; background stays put */
-}
-
-/* The copy-button icon uses currentColor, so it must not get the light backing */
-/* that the global svg rule adds for the (black-drawn) LeanPub icon.             */
-pre > button svg {
-  background-color: transparent;
-  padding: 0;
 }
 
 #main_nav {
@@ -1120,21 +1129,6 @@ pre > button svg {
 
 sup, sub {
     text-decoration: none;
-}
-
-svg {
-    padding: 0.5em;
-    background-color: #CCCCFF;
-}
-
-/* The LeanPub icon is drawn in black; recolour it light so it needs no light box. */
-div.leanpub > svg {
-    padding: 0;
-    background-color: transparent;
-}
-
-div.leanpub > svg g {
-    fill: #DDD;
 }
 
 /* Narrow viewports (phones): the layout is already fluid, so only tame the few

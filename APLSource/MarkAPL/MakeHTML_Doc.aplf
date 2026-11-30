@@ -16,7 +16,10 @@
 
  :If ⎕NULL≡parms.title
      :If 1=+/ind←∨/¨⊃∨/'<h1 ' '<h1>'{⍺∘⍷¨⍵}¨⊂html
-         parms.title←{⍵↑⍨¯1+⍵⍳'<'}{⍵↓⍨⍵⍳'>'}{⍵↓⍨¯1+1⍳⍨'<h1'⍷⍵}(ind⍳1)⊃html
+         buff←{⍵↓⍨¯1+1⍳⍨'<h1'⍷⍵}(ind⍳1)⊃html              ⍝ From the "<h1" on
+         buff←{⍵↓⍨⍵⍳'>'}buff                              ⍝ Without the opening tag
+         buff←{⍵↑⍨¯1+1⍳⍨'</h1>'⍷⍵}buff                     ⍝ Up to the closing tag
+         parms.title←A.DLB A.DTB RemoveHTML buff          ⍝ Without the tags of any inline markup
      :Else
          parms.title←'MarkAPL'
      :EndIf

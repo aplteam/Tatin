@@ -1,0 +1,11 @@
+ r←ns RejectSpecialAttributes(reason def);msg
+⍝ Called when `def`, the contents of a special attributes definition, is faulty: returns an empty vector,
+⍝ so the definition remains ordinary text. When `ns` is a namespace the problem is reported in `ns.report`,
+⍝ but only once, because some definitions are looked at more than once.
+ r←''
+ :If 9=⎕NC'ns'
+     msg←'Invalid special attributes in the block starting on line ',(⍕ns.parms.lineNumberOffset+⊃ns.lineNumbers),' (',reason,'), ignored: {',def,'}'
+     :If ~(⊂msg)∊ns.report
+         ns.report,←⊂msg
+     :EndIf
+ :EndIf

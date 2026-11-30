@@ -1,0 +1,8 @@
+ SplitCheckBox←{
+⍝ ⍵ is the content of a list item, the list marker already removed. When it starts with a check box
+⍝ ("[ ] ", "[x] " or "[X] ") the result is the class attribute for the `<li>` and the content without
+⍝ the box; otherwise it is an empty vector and ⍵ unchanged.
+     0=≢'^\[[ xX]] '⎕S 0⊢⍵:''⍵
+     checked←'xX'∊⍨2⊃⍵
+     (' class="checkbox',(checked/' checked'),'"')(A.DLB 4↓⍵)
+ }

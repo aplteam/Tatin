@@ -24,10 +24,10 @@ Quick start
 
 ### Making `MarkAPL` available
 
-In order to give `MarkAPL` a try
+In order to give `MarkAPL` a try, load it and define some Markdown:
 
 ~~~
-]Tatin.LoadPackages [tatin]markapl 
+]Tatin.LoadPackages [tatin]markapl
 MyMarkdown←'# MarkAPL' 'All about **_MarkAPL_**'
 ~~~
 
@@ -36,9 +36,6 @@ I>
 I> ```
 I> ]Tatin.InstallPackages [tatin]markapl /MyProjects/ThisProject/packages
 I> ```
-
-There are two possible scenarios:
-
 
 ### Converting Markdown into HTML
 
@@ -59,11 +56,11 @@ Note that `Markdown2HTML` returns HTML and a namespace `ns`. The namespace conta
 
 This way of calling `Markdown2HTML` relies entirely on defaults. If you are not happy with those you must specify parameters in one of two ways:
 
-* Create a parameter space (usually by calling `MarkAPL.CreateParms`), modify the parameters, and pass the namespace as the left argument to `Markdown2HTML`. The next topic explains this process.
+* Create a parameter namespace (usually by calling `MarkAPL.CreateParms`), modify the parameters, and pass the namespace as the left argument to `Markdown2HTML`. The next topic explains this process.
 * Embed the specific parameters you need into your Markdown. The subsequent topic elaborates on this approach.
 
 
-### Creating a fully fledged HTML page with a parameter space
+### Creating a fully fledged HTML page with a parameter namespace
 
 To instruct `MarkAPL` to generate a complete HTML page, you can either specify `outputFilename` or set the `createFullHtmlPage` flag to 1:
 
@@ -78,12 +75,12 @@ To instruct `MarkAPL` to generate a complete HTML page, you can either specify `
  <meta http-equiv="X-UA-Compatible" content="IE=edge"> 
 ~~~
 
-Setting `outputFilename` has the additional benefit of writing the HTML to that file. 
+Setting `outputFilename` also writes the HTML to that file. It creates a complete page only while `createFullHtmlPage` keeps its default ¯1, though: set to 0, just the body is written.
 
-Note that `parms` is a namespace that stores default values. You can list them by calling `parms.∆List`.
+Note that `parms` is a namespace that holds all parameters. `parms.∆List` lists them with their current values.
 
 
-### Create a fully fledged HTML page with embedded parameters
+### Creating a fully fledged HTML page with embedded parameters
 
 To make `MarkAPL` generate a complete HTML page, you can _embed_ `outputFilename` or `createFullHtmlPage` into the Markdown:
 
@@ -97,10 +94,21 @@ To make `MarkAPL` generate a complete HTML page, you can _embed_ `outputFilename
 ~~~
 
 
+### Converting a Markdown file
+
+To convert a Markdown file into an HTML page, call `ConvertMarkdownFile`:
+
+~~~
+      MarkAPL.ConvertMarkdownFile 'C:/MyDocs/Notes.md'
+~~~
+
+This writes a complete HTML page to `C:/MyDocs/Notes.html`. The shy result is `ns.report`. As with `Markdown2HTML`, you can pass a parameter namespace as the left argument; set `outputFilename` in it to write the HTML elsewhere.
+
+
 Documentation
 ------------
 
-* For the cheat sheet call `MarkAPL.Help 0`
+* To view the cheat sheet or any of the other documents, call `MarkAPL.Help 0` and pick one
 * For comprehensive documentation, call `MarkAPL.Reference 0`
 
 
@@ -111,7 +119,7 @@ Please send comments, suggestions and bug reports to <mailto:kai@aplteam.com>
 
 Kai Jaeger ⋄ 2016-02-17
 
-Last update: 2026-10-31
+Last update: 2026-11-30
 
 
 

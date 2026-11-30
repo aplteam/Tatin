@@ -1,0 +1,11 @@
+ r←StripInlineMarkUp tx
+⍝ Returns `tx` with its inline markup (strong, emphasis, strike-through, code) removed; the text is kept.
+⍝ This is for attribute values like `alt` and `title`, where tags would show up in a tooltip.
+⍝ `tx` must have gone through `ProcessSpecialHTML_Chars` already, so any tag left is one of ours.
+ r←ProcessDoubleAsterisks tx
+ r←ProcessAsterisks r
+ r←ProcessDoubleUnderscores r
+ r←1 ProcessUnderscores r
+ r←ProcessDoubleTildes r
+ r←MarkUpInlineCode r
+ r←'</?(strong|em|del|code)>'⎕R''⊣r

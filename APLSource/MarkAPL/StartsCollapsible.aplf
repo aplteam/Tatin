@@ -1,0 +1,8 @@
+ StartsCollapsible←{
+⍝ ⍵ is a vector of Markdown lines. Returns a Boolean per line, 1 where a collapsible starts: a line that
+⍝ starts with "!> " and is directly followed by a line that starts with "=> " (a bare "=>" counts too).
+⍝ A "!> " line without a "=> " line below it is no collapsible but an ordinary paragraph.
+     summary←'!> '∘≡¨3↑¨⍵
+     content←'=> '∘≡¨3↑¨⍵
+     summary∧1↓content,0
+ }

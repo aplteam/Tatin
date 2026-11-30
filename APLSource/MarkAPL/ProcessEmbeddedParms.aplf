@@ -17,14 +17,14 @@
          (b1 buff)←noOf↑¨b1 buff
          b2←0=≢¨buff~¨' '                                               ⍝ Between any [parm]: lines there might be single blank lines
          b3←'⍝'=⊃¨buff                                                  ⍝ Between any [parm]: lines there might be comment lines
-     :AndIf 0<noOf←+/b1∨b2∨b3
+     :AndIf 0<noOf←+/∧\b1∨b2∨b3                                         ⍝ Up to the first line that is none of them (it was a count!)
          buff←noOf↑buff
          ns.markdown[(IsLeanPubEncodingLine⊃buff)↓⍳noOf]←⊂''            ⍝ Convert the [parm] definitions in the markdown to blank lines
          bool←'[parm]:'∘{⍺≡⎕C(≢⍺)↑⍵}¨buff                               ⍝ Otherwise we are not interested
          :If ~ignoreEmbeddedParms
              (⍸bool)ProcessEmbeddedParms_¨bool/buff                     ⍝ Process the rows one by one
-             :If ∨/bool←~ns.embeddedParms[;1]∊CreateHelpParms.∆List[;1]
-                 ns.report,←⊂'Invalid embbed parameter',((1<+/bool)/'s'),': ',⊃{⍺,',',⍵}/'"',¨'"',⍨¨bool/ns.embeddedParms[;1]
+             :If ∨/bool←~ns.embeddedParms[;1]∊CreateParms.∆List[;1]   ⍝ Only those are set (`viewInBrowser`, for example, is not)
+                 ns.report,←⊂'Invalid embedded parameter',((1<+/bool)/'s'),': ',⊃{⍺,',',⍵}/'"',¨'"',⍨¨bool/ns.embeddedParms[;1]
              :EndIf
          :EndIf
      :EndIf

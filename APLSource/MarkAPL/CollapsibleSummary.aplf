@@ -1,0 +1,16 @@
+ r←ns CollapsibleSummary summary;header;noOfHashes;h
+⍝ Returns the HTML that goes between `<summary>` and `</summary>` of a collapsible.
+⍝ `summary` is the text of the `!> ` line without the marker. Inline markup is processed, so special
+⍝ characters like `<` and `&` are escaped. A summary that is a header (`# ` to `###### `) becomes an
+⍝ `<h3>` to `<h6>`: screen readers read out `<h1>` and `<h2>`, so they become `<h3>`.
+ header←{⍵↓⍨3⌊+/∧\' '=⍵}summary         ⍝ Remove up to three spaces
+ :If 0<noOfHashes←+/∧\'#'=header        ⍝ Any leading "#" at all?
+ :AndIf 7>noOfHashes                    ⍝ But not more than 6
+ :AndIf ' '=1⍴noOfHashes↓header         ⍝ The first char after the last leading # must be a space
+ :AndIf 0<≢(noOfHashes+1)↓header        ⍝ There must be something left which is the text of the header
+     h←⍕noOfHashes
+     r←'<h',h,'>',(⊃ns ProcessInlineMarkUp(1+noOfHashes)↓header),'</h',h,'>'
+ :Else
+     r←⊃ns ProcessInlineMarkUp A.DLB summary
+ :EndIf
+ r←⊃ConvertH1AndH2HeadersToH3⊂r

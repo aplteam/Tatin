@@ -1,0 +1,8 @@
+ {r}←ReportMisplacedEmbeddedParms ns;b;lines
+⍝ Embedded parameters must be at the top of the document. A `[parm]:` line anywhere else is ordinary text;
+⍝ this reports every such line among the `ns.noOf` lines that are about to become a paragraph.
+ r←⍬
+ lines←ns.noOf↑ns.markdown
+ :If ∨/b←'[parm]:'∘{⍺≡⎕C(≢⍺)↑A.DLB ⍵}¨lines
+     ns.report,←{'Embedded parameter on line ',(⍕⍵),' ignored: [parm]: definitions must be at the top of the document'}¨ns.parms.lineNumberOffset+b/ns.noOf↑ns.lineNumbers
+ :EndIf

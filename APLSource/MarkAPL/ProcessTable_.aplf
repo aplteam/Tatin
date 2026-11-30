@@ -1,7 +1,7 @@
  r←ProcessTable_ ns;specialAttrs;ind;align;drop;cells;rows;b;head;noOfCols;footer;buff;noOfHtml;qdmx
  noOfHtml←≢ns.html
  :Trap (~ns.parms.debug)/0
-     specialAttrs←GetSpecialAttributes⊃ns.markdown
+     specialAttrs←ns GetSpecialAttributes⊃ns.markdown
      ns.html,←⊂{0=≢⍵:'<table>' ⋄ '<table',⍵,'>'}specialAttrs
      :If IsAlignmentRow 2⊃ns.markdown
          ns.html,←⊂'<thead>'
@@ -9,6 +9,7 @@
          ind←{~':'∊⍵:1 ⋄ '::'≡2⍴¯1⌽⍵:3 ⋄ ':'=1⍴⍵:2 ⋄ 4}¨' '~¨⍨SplitTableRowButMaskCode 2⊃ns.markdown
          align←↑¨ind⌷¨⊂'?' 'left' 'center' 'right'
          head←SplitTableRowButMaskCode specialAttrs DropSpecialAttributes 1⊃ns.markdown
+         head←{A.DLB A.DTB ⍵}¨head
          head←ns{⍺ CheckOddNumberOfDoubleQuotes ⍵'header'}¨head
          head←⊃¨ns ProcessInlineMarkUp¨head
          :If ns.parms.syntaxSugar
@@ -34,10 +35,10 @@
                  align←noOfCols↑align,noOfCols⍴⊂'left'
              :EndIf
              :If noOfCols∨.≠≢¨cells
-                 cells←noOfCols↑¨cells,¨noOfCols⍴¨⊂,' '
+                 cells←noOfCols↑¨cells,¨⊂noOfCols⍴⊂''
              :EndIf
              buff←⍉↑b∘/¨cells
-             buff[;⍸∧⌿buff∧.=¨'=']←'0'
+             buff[;⍸∧⌿(0<≢¨buff)∧buff∧.=¨'=']←'0'
              (b/align)←('left' 'right')[{{0=≢⍵~' ':1 ⋄ 1+⊃∧/⊃⎕VFI ⍵}⊃,/' ',¨⍵}¨↓buff]
          :EndIf
      :Else
@@ -54,12 +55,12 @@
      :EndIf
      (footer cells)←ns.parms.markdownStrict GetFooter cells
      ns.html,←⊂'<tbody>'
-     rows←{('td'∘{⍺,⍵}¨2 AddAlignStyle¨align)Tag¨⍵}¨(≢align)↑¨cells
+     rows←{('td'∘{⍺,⍵}¨2 AddAlignStyle¨align)Tag¨⍵}¨(≢align){⍺↑⍵,⍺⍴⊂''}¨cells          ⍝ Padding cells are empty
      ns.html,←⊃,/{(⊂'<tr>'),⍵,⊂'</tr>'}¨rows
      ns.html,←⊂'</tbody>'
      :If 0≠≢footer
          ns.html,←⊂'<tfoot>'
-         ns.html,←⊃,/{(⊂'<tr>'),⍵,⊂'</tr>'}¨{('td'∘{⍺,⍵}¨2 AddAlignStyle¨align)Tag¨⍵}¨(≢align)↑¨footer
+         ns.html,←⊃,/{(⊂'<tr>'),⍵,⊂'</tr>'}¨{('td'∘{⍺,⍵}¨2 AddAlignStyle¨align)Tag¨⍵}¨(≢align){⍺↑⍵,⍺⍴⊂''}¨footer
          ns.html,←⊂'</tfoot>'
      :EndIf
      ns.html,←⊂'</table>'

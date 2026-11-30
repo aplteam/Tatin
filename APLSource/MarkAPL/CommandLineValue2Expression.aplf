@@ -1,0 +1,11 @@
+ CommandLineValue2Expression←{
+⍝ Takes the value of a command line setting and returns it as an APL expression that can be executed.
+⍝ An empty value becomes an empty character vector, and a number is returned unchanged. Anything else
+⍝ becomes a quoted character vector: leading and trailing quotes are removed, and any quote left inside
+⍝ is doubled, so `Kai's doc` stays `Kai's doc`.
+     0=≢⍵:''''''
+     ~0∊⊃⎕VFI ⍵:⍵
+     v←{⍵↓⍨+/∧\⍵=''''}⍵
+     v←{⍵↓⍨-+/∧\⌽⍵=''''}v
+     '''',(v/⍨1+v=''''),''''
+ }

@@ -1,11 +1,13 @@
  r←ProcessReferenceLinks ns;line;id;url;alt;sa
+⍝ A link reference definition `[ID]: url "alt text"` may be indented by up to three spaces.
  r←0
  :If '['=⊃⊃ns.leadingChars
- :AndIf 0≠≢'\[[A-Za-z0-9_-]*\]:'⎕S 0⊣⊃ns.markdown      ⍝ Find identifiers
-     id←{1↓⍵↑⍨¯2+⍵⍳':'}⊃ns.markdown
-     url←A.DLB A.DTB{⍵↓⍨⍵⍳':'}⊃ns.markdown
+ :AndIf 0≠≢'^ {0,3}\[[A-Za-z0-9_-]*\]:'⎕S 0⊣⊃ns.markdown      ⍝ Find identifiers
+     line←A.DLB⊃ns.markdown
+     id←{1↓⍵↑⍨¯2+⍵⍳':'}line
+     url←A.DLB A.DTB{⍵↓⍨⍵⍳':'}line
  :AndIf {~'='∊⍵↑⍨⌊/⍵⍳'?{'}url   ⍝ `?` parts URL parameter, `{` parts special attributes. Both may carry `=`!
-     sa←GetSpecialAttributes url
+     sa←ns GetSpecialAttributes url
      url←A.DTB sa DropSpecialAttributes url
      :If 2=+/'"'=url
          alt←{¯1↓⍵↓⍨⍵⍳'"'}url

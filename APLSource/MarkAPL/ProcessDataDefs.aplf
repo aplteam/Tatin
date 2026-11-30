@@ -1,8 +1,10 @@
  r←ProcessDataDefs ns;def;value;id;b;v;ind
+⍝ A data definition `[data]:name=value` may be indented by up to three spaces.
  r←0
  :If '['=⊃⊃ns.leadingChars
      :If 0≠≢⍸'[data]:'≡⎕C 7↑⊃ns.leadingChars      ⍝ Find identifiers
-         def←⊃ns.markdown
+     :AndIf 3≥+/∧\' '=⊃ns.markdown                ⍝ Four or more spaces: an ordinary paragraph
+         def←A.DLB⊃ns.markdown
          :If '='∊def
              (id value)←¯1 0↓¨7 0↓¨{i←⍵⍳'=' ⋄ (i↑⍵)(i↓⍵)}def
              id←A.DLB A.DTB id

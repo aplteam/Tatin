@@ -1,4 +1,4 @@
- (html isHtmlBlock)←ns ProcessFunctionCalls html;mask;ind;call;result;flag;isEmpty;txt;open;close;before;after;k
+ (html isHtmlBlock)←ns ProcessFunctionCalls html;mask;ind;call;result;flag;isEmpty;txt;open;close;before;after;k;block
 ⍝ Executes all embedded function calls (⍎⍎name⍎⍎) in `html`, each exactly once, and puts their results in place.
 ⍝ Code is blanked rather than removed, so positions refer to `html` itself, and the calls are processed from
 ⍝ the last to the first: replacing one does not shift the positions of those that are still to come.
@@ -19,22 +19,25 @@
              isEmpty←0=≢¨result~¨' '
              result←(0⌈¯1++/∧\isEmpty)↓(-0⌈¯1++/∧\⌽isEmpty)↓result ⍝ Allow max 1 leading/trailing blank line
              flag←⊃ns.parms.syntaxSugar
-             isHtmlBlock∨←CheckForHtmlBlock(⊆result)(0=≢¨' '~¨⍨⊆result)ns.topOfDocument
+             block←CheckForHtmlBlock(⊆result)(0=≢¨' '~¨⍨⊆result)ns.topOfDocument
              :If 1=≡result
-                 :If flag∧~isHtmlBlock
+                 :If flag∧~block
                      result←⊃ns ProcessInlineMarkUp result
                  :EndIf
              :Else
-                 'Embeded function returned invalid result'⎕SIGNAL 11/⍨(,1)≢∪≡¨,¨result
-                 :If flag∧~isHtmlBlock
+                 :If flag∧~block
                      result←,⊆result
                      result←,⊃¨ns ProcessInlineMarkUp¨A.DMB result
                  :EndIf
              :EndIf
-             'Called function returned an HTML block but does not stand on its own'⎕SIGNAL 11/⍨isHtmlBlock∧0≠≢before,after
-             :If (1<≡result)∧0=≢before,after                 ⍝ Several lines, and the call stands on its own
+             :If block∧0≠≢before,after                       ⍝ An HTML block amid other text: reported, and dropped
+                 ns.report,←⊂'External function <',({⍵↑⍨¯1+⌊/⍵⍳' '''}call),'> returned an HTML block but does not stand on a line of its own'
+                 html←before,after
+             :ElseIf (1<≡result)∧0=≢before,after                 ⍝ Several lines, and the call stands on its own
+                 isHtmlBlock∨←block
                  html←result
              :Else
+                 isHtmlBlock∨←block
                  :If 1<≡result                               ⍝ Several lines amid other text
                      result←⊃{⍺,' ',⍵}/result
                  :EndIf

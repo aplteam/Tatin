@@ -1,13 +1,13 @@
- r←ProcessMarkAPLExtensions ns;noOfLines;b;list;html;details;b1;b2;ind;list2;summary;header;noOfHashes
+ r←ProcessMarkAPLExtensions ns;noOfLines;b;list;html;details;b1;b2;ind;list2;summary
 ⍝ Converts `!> ` and `=>` to <details> and <summary>
  r←0
  :If ~ns.parms.markdownStrict
      noOfLines←+/∧\~ns.emptyLines
      list←noOfLines↑ns.markdown
-     (b1 b2)←{b1←'!> '∘≡¨⍵ ⋄ b2←'=> '∘≡¨⍵ ⋄ b1 b2}3↑¨list
- :AndIf ⊃b1                                     ⍝ A collapsible must start with "!> "
- :AndIf 1≤+/b2
-     noOfLines←+/∧\b1∨b2                        ⍝ Lines with neither "!> " nor "=> " do not belong to it
+     b1←StartsCollapsible list                  ⍝ "!> " lines directly followed by a "=> " line
+     b2←'=> '∘≡¨3↑¨list
+ :AndIf ⊃b1                                     ⍝ A collapsible must start with "!> " followed by "=> "
+     noOfLines←+/∧\b1∨b2                        ⍝ Anything else, a "!> " without "=> " included, ends it
      (list b1 b2)←noOfLines↑¨list b1 b2
      :If 1=+/b1
          ⍝ It's a single collapsible
@@ -18,16 +18,7 @@
          html,←⊂'<summary>'
          summary←1⊃list2
          list2←1↓list2
-         header←{⍵↓⍨3⌊+/∧\' '=⍵}summary         ⍝ Remove up to three spaces
-         :If 0<noOfHashes←+/∧\'#'=header        ⍝ Any leading "#" at all?
-         :AndIf 7>noOfHashes                    ⍝ But not more than 6
-         :AndIf ' '=1⍴noOfHashes↓header         ⍝ The first char after the last leading # must be a space
-         :AndIf 0<≢(noOfHashes+1)↓header        ⍝ There must be something left which is the text of the header
-             header←noOfHashes{h←⍕⍺ ⋄ '<h',h,'>',⍵,'</h',h,'>'}(1+noOfHashes)↓header
-             html,←1⍴ConvertH1AndH2HeadersToH3⊂header
-         :Else
-             html,←1⍴ConvertH1AndH2HeadersToH3⊂summary
-         :EndIf
+         html,←⊂ns CollapsibleSummary summary
          html,←⊂'</summary>'
          html,←⊂'<div class="collapsible-content">'
          html,←⊂'<hr>'
@@ -47,16 +38,7 @@
              html,←⊂'<summary>'
              summary←1⊃list2
              list2←1↓list2
-             header←{⍵↓⍨3⌊+/∧\' '=⍵}summary         ⍝ Remove up to three spaces
-             :If 0<noOfHashes←+/∧\'#'=header        ⍝ Any leading "#" at all?
-             :AndIf 7>noOfHashes                    ⍝ But not more than 6
-             :AndIf ' '=1⍴noOfHashes↓header         ⍝ The first char after the last leading # must be a space
-             :AndIf 0<≢(noOfHashes+1)↓header        ⍝ There must be something left which is the text of the header
-                 header←noOfHashes{h←⍕⍺ ⋄ '<h',h,'>',⍵,'</h',h,'>'}(1+noOfHashes)↓header
-                 html,←1⍴ConvertH1AndH2HeadersToH3⊂header
-             :Else
-                 html,←1⍴ConvertH1AndH2HeadersToH3⊂summary
-             :EndIf
+             html,←⊂ns CollapsibleSummary summary
              html,←⊂'</summary>'
              html,←⊂'<div class="accordion-content">'
              html,←⊂'<hr>'

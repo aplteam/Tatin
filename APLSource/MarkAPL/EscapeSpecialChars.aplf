@@ -25,18 +25,26 @@
          ignore,←⊂'<![CDATA[.+]]>'              ⍝ SGML CDATA section
          ignore,←⊂'\&[a-z][a-z0-9]*;'           ⍝ HTML entities by name
          ignore,←⊂'\&#[0-9][0-9]*;'             ⍝ HTML entities by number
+         ignore,←⊂'\&#[xX][0-9a-fA-F]+;'        ⍝ HTML entities by hex number
          :If ns.parms.syntaxSugar
              ignore,←⊂'(?<!<)<<(?!<)'
              ignore,←⊂'(?<!>)>>(?!>)'
          :EndIf
          replace←''
+         replaceBy←''
+         :If ~ns.parms.syntaxSugar                   ⍝ No guillemets: "<<" and ">>" are just characters
+             replace,←'(?<!<)<<(?!<)' '(?<!>)>>(?!>)'  ⍝ Otherwise `<Guillemets>` in `<<Guillemets>>` looks like a tag
+             replaceBy,←'\&lt;\&lt;' '\&gt;\&gt;'
+         :EndIf
+         replace,←'\\<' '\\>'                    ⍝ Escaped: always text, and the "\" goes
+         replaceBy,←'\&lt;' '\&gt;'
          replace,←⊂'(?<!\\)&'                   ⍝ Not "\&" ?
          replace,←⊂'<[a-zA-Z][a-zA-Z0-9]*>'     ⍝ Opening tags pure
          replace,←⊂'<[a-zA-Z][a-zA-Z0-9]*\s[^<>]*>'  ⍝ Opening tags with attributes (no "<" in between: "a<b ... <a href>" is not a tag)
          replace,←⊂'</[a-zA-Z][a-zA-Z0-9]*>'    ⍝ Closing tags
          replace,←⊂,'<'
          replace,←⊂,'>'
-         replaceBy←(,¨((≢ignore)⍴'&'),'\&amp;' '\0' '\0' '\0' '\&lt;' '\&gt;')
+         replaceBy←(,¨((≢ignore)⍴'&'),replaceBy,'\&amp;' '\0' '\0' '\0' '\&lt;' '\&gt;')
          r←(ignore,replace)⎕R replaceBy⊣tx
      :ElseIf opCode=2
          r←'<'⎕R'\&lt;'⊣'>'⎕R'\&gt;'⊣'\&'⎕R'&amp;'⊣tx

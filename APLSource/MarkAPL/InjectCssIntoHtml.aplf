@@ -10,7 +10,9 @@
      :Else
          cssFile_←parms.cssURL,'/',cssFile
      :EndIf
-     css←⊃⎕NGET(MassageFilename cssFile_)1
+     cssFile_←MassageFilename cssFile_
+     ('CSS file not found: ',cssFile_,' (check the parameters homeFolder and cssURL)')⎕SIGNAL 22/⍨~⎕NEXISTS cssFile_
+     css←⊃⎕NGET cssFile_ 1
      :If type≡'screen'
      :AndIf 0≠≢blockNo←'<<maxwidth>>'⎕S 2⊣css
          blockNo+←1

@@ -9,6 +9,9 @@
      key~←' '
      :If 0=≢value←A.DLB A.DTB value                                    ⍝ Empty values do not make sense
          ns.report,←⊂'Parameter definition on line ',(⍕i),' is invalid'
+     :ElseIf '⍝'∊value/⍨~Between value=''''                           ⍝ A lamp outside quotes starts a comment
+         ns.report,←⊂'Parameter definition on line ',(⍕i),' is ignored: comments are not allowed'
+         :Return
      :Else
          :If ''''∊value
              :If ''''''≡2⍴¯1⌽value
@@ -25,7 +28,7 @@
                  value←{1=≢⍵:⍬⍴⍵ ⋄ ⍵}v
              :ElseIf (⊂key)∊allowed
              :AndIf 2|⎕DR CreateParms⍎key                           ⍝ Odd ⎕DR: the default is numeric, so the value must be too
-                 ns.report,←⊂'Parameter value definition for line ',(⍕⊃i),' is invalid',('⍝'∊value)/' (comments are not allowed)'
+                 ns.report,←⊂'Parameter value definition for line ',(⍕⊃i),' is invalid'
                  :Return
              :EndIf
          :EndIf

@@ -6,6 +6,8 @@
      0=≢clp:r
      0=≢clp←{⍵/⍨'='∊¨⍵}clp:r
      clp←'='A.Split¨clp
-     _←r.{0=≢⍵:⍎⍺,'←⍬' ⋄ ⍎⍺,'←',{'''',⍵,''''}⍣(0∊⊃⎕VFI ⍵)⊢⍵}/¨clp
+     clp←clp/⍨{(¯1≠⎕NC ⍵)∧~'.'∊¨⍵}⊃¨clp     ⍝ Ignore invalid APL names and dotted ones
+     clp←{(⊃⍵)(CommandLineValue2Expression⊃⌽⍵)}¨clp
+     _←r.{⍎⍺,'←',⍵}/¨clp
      r
  }

@@ -31,7 +31,7 @@
      tag←'a href="',({'#'=1⍴⍵:LowercaseID ⍵ ⋄ ⍵}url),'"'  ⍝ Make internal (bookmark) links lowercase unless supressed
      tag,←(~poundFlag)/' class="',((1+'mailto'{⍺≡(≢⍺)↑⍵}url)⊃'external_link' 'mailto_link'),'"'
      tag,←'bookmark_link'∘AddClassName⍣poundFlag⊣sa
-     tag,←((~poundFlag)∧0≠≢title)/' title="',title,'"'
+     tag,←((~poundFlag)∧0≠≢title)/' title="',(StripInlineMarkUp title),'"'   ⍝ Tags would show up in the tooltip
      insert←tag Tag linkText
      txt←(-on)⌽insert,txt
      bookmarkMayStartWithDigit ∇ txt                         ⍝ Pass it on: the default would apply to all but the first link

@@ -1,8 +1,9 @@
- r←ProcessList ns;bl;type;i;startAt;item;pFlag;noOfBlanks;levels;levelChange;buff;sa;lastType;lastItem;toBeAdded;indentations;html;lastWasEmpty;indendations;cb;drop;para;Max;buff2;ns2;parms;ns3;md;report;infoString;buff3
+ r←ProcessList ns;bl;type;i;startAt;item;pFlag;noOfBlanks;levels;levelChange;buff;sa;lastType;lastItem;toBeAdded;indentations;html;lastWasEmpty;indendations;cb;drop;para;Max;buff2;ns2;parms;ns3;md;report;infoString;buff3;box
 ⍝ Processing lists is more complex than one would think at first glance for several reasons:
 ⍝ * Lists can be nested at any level.
 ⍝ * A nested list can have a different type.
 ⍝ * Changing the bullet char for bulleted lists (+-*) starts a new list!
+⍝ * An item that starts with "[ ] ", "[x] " or "[X] " is a check box.
 ⍝ * Lists may contain independent paragrahs; their level is defined by indenting.
 ⍝ * MarkAPL allows lazy indenting: if a list item spans over several lines only the first
 ⍝   line must be indented properly. All other lines may or may not be indented.
@@ -69,7 +70,7 @@
          :Else
              :If IsHtmlList A.DLB⊃bl
                  (drop item)←CollectItem bl
-                 :If 0≠≢sa←GetSpecialAttributes⊃bl
+                 :If 0≠≢sa←ns GetSpecialAttributes⊃bl
                  :AndIf (⊂3↑(≢html)⊃html)∊'<ul' '<ol'      ⍝ Only the first item of a list can carry special attributes
                      ((≢html)⊃html)←(¯1↓((≢html)⊃html)),sa,'>'
                      item←A.DLB A.DTB sa DropSpecialAttributes item
@@ -83,8 +84,9 @@
                  :If ~(⊂{' '~⍨{⍵↑⍨⌊/⍵⍳' >'}{⌽⍵↑⍨⍵⍳'<'}⌽⍵}buff)∊'</ul>' '</ol>' '</li>' '<ul' '<ol' '<ul>' '<ol>'
                      (¯1↑html)←⊂buff,'</li>'
                  :EndIf
-                 buff3←⊃ns ProcessInlineMarkUp{A.DLB ⍵↓⍨⍵⍳' '},item
-                 html,←⊂'<li>',(A.DLB buff3),'</li>'
+                 (box item)←SplitCheckBox{A.DLB ⍵↓⍨⍵⍳' '},item     ⍝ `box` is the class attribute of a check box, or empty
+                 buff3←⊃ns ProcessInlineMarkUp item
+                 html,←⊂'<li',box,'>',(A.DLB buff3),'</li>'
                  lastWasEmpty←0
              :Else
                  noOfBlanks←+/∧\' '=⊃bl
@@ -106,7 +108,7 @@
                  :If lastWasEmpty
                      buff←⊃bl
                      :If 0≠≢cb←(¯1↑indendations)GetCodeBlockFrom bl
-                         sa←GetSpecialAttributes⊃cb
+                         sa←ns GetSpecialAttributes⊃cb
                          infoString←(¯1↑indendations)GetInfoString⊃cb
                          :If (+/∧\' '=⊃cb)≥⊃noOfBlanks                  ⍝ Max number of spaces is the indentation
                              cb←MassageCodeBlock cb noOfBlanks
@@ -151,11 +153,13 @@
                          parms.lineNumberOffset←ns.parms.lineNumberOffset+¯1+⊃ns3.lineNumbers
                          md←noOfBlanks{⍵↓⍨⍺⌊+/∧\' '=⍵}¨drop↑ns3.markdown      ⍝ Lazy lines may be less indented
                          ns2←Init parms md
+                         ns2.injectFootnotes←0                                ⍝ Footnotes are numbered and listed by the whole document
                          ns2←Process ns2
                          ((≢html)⊃html)←(-≢'</li>')↓(≢html)⊃html
                          html,←ns2.html
                          ((≢html)⊃html),←'</li>'
                          report,←ns2.report
+                         ns←ns AdoptDefinitions ns2                           ⍝ Definitions inside a blockquote belong to the whole document
                      :Else
                          (drop para)←CollectItemPara bl
                          i←i+drop-1
@@ -168,7 +172,7 @@
                               ⍝ (That's much more likely!)
                              sa←'' ⍝ then any special attributes
                          :Else
-                             sa←GetSpecialAttributes para
+                             sa←ns GetSpecialAttributes para
                          :EndIf
                          para←DropTrailingLineBreak A.DTB sa DropSpecialAttributes para
                          buff←⊃¯1↑html

@@ -1,0 +1,14 @@
+ r←IsValidFnsResult y
+⍝ Returns 1 when `y` is something an embedded function may return: empty, a simple character vector
+⍝ (or scalar), or a vector of simple character vectors, which may include empty ones. Anything else,
+⍝ numbers and deeper nesting for example, is invalid.
+ :If 0=≢y
+     r←1
+ :ElseIf 1≥|≡y
+     r←(0=10|⎕DR y)∧1≥≢⍴y
+ :ElseIf (2=≡y)∧1≥≢⍴y
+     r←∧/{(0=≢⍵)∨(0=10|⎕DR ⍵)∧1≥≢⍴⍵}¨,y
+ :Else
+     r←0
+ :EndIf
+⍝Done

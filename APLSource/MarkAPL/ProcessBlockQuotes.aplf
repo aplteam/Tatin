@@ -12,12 +12,16 @@
      parms.lineNumberOffset←ns.parms.lineNumberOffset+¯1+⊃ns.lineNumbers
      md←ns.noOf↑ns.markdown
      md←StripBlockquoteMarker¨md               ⍝ Up to three blanks may precede the ">"
-     sa←GetSpecialAttributes⊃md
+     sa←ns GetSpecialAttributes⊃md
      (⊃md)←sa DropSpecialAttributes⊃md
      ns2←Init parms md
+     ns2.injectFootnotes←0                     ⍝ Footnotes are numbered and listed by the whole document
      ns2←Process ns2
-     ns.html,←(⊂'<blockquote',((0<≢sa)/' ',A.DLB sa),'>'),ns2.html,⊂'</blockquote>'
+     :If 0<≢ns2.html                           ⍝ Nothing but definitions? Then there is no blockquote
+         ns.html,←(⊂'<blockquote',((0<≢sa)/' ',A.DLB sa),'>'),ns2.html,⊂'</blockquote>'
+     :EndIf
      ns.report,←ns2.report
+     ns←ns AdoptDefinitions ns2                ⍝ Definitions inside a blockquote belong to the whole document
      ns←Drop ns
      r←1
  :EndIf

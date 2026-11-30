@@ -1,13 +1,10 @@
  flag←ProcessATX_Header ns;l;txt;sa;c;c2;bookmarkName;anchor;level;bookmarkName_
  flag←0
  l←+/∧\'#'=1⊃ns.leadingChars                   ⍝ Level
- 'Invalid header level'⎕SIGNAL 11/⍨~l∊⍳6
  txt←1⊃ns.markdown
- :If 4>+/∧\' '=txt                             ⍝ A maximum of three spaces is allowed
- :AndIf ' '=⊃txt~'#'                           ⍝ The first char after the # must be a blank
-     sa←GetSpecialAttributes⊃ns.markdown
+ :If IsAtxHeader txt                           ⍝ Seven or more `#`, for example, make an ordinary paragraph (CommonMark)
+     sa←ns GetSpecialAttributes txt
      txt←sa DropSpecialAttributes txt
- :AndIf '#'∨.≠txt~' '
      (level c)←txt{(⍵↑⍺)((1+⍵)↓⍺)}⊃⍸'# '⍷txt   ⍝ c=Caption; first eliminate leading `#`
      c←'\s+#+\s*$'⎕R''⊢c                       ⍝ Remove a closing sequence of any length (CommonMark); "\#" stays
      c←ns CheckOddNumberOfDoubleQuotes c'header'

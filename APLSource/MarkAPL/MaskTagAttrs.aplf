@@ -1,8 +1,10 @@
  MaskTagAttrs←{
+⍝ Returns a Boolean mask for ⍵ that is 1 for every character of an opening tag, attributes included.
+⍝ Document mode: a line break (CR, from `<br>` or a trailing `\`) must not restart the offsets.
      txt←⍵
      r←(≢txt)⍴0
      ~'<'∊txt:r
-     ind←∊{(⊃⍵)+⍳1↓⍵}¨'<[a-z]*\b[^>]*>'⎕S(0 1)⊣txt
+     ind←∊{(⊃⍵)+⍳1↓⍵}¨'<[a-z]*\b[^>]*>'⎕S(0 1)⍠('Mode' 'D')⊣txt
      r[ind]←1
      r
  }

@@ -19,7 +19,25 @@ This document is relevant for APL programmers using `MarkAPL` within an APL appl
 
 ## How to
 
-One approach to learn about `MarkAPL` is to trace through the method `MarkAPL.Help`.
+The quickest way to convert Markdown into HTML is this:
+
+~~~
+(html ns)←MarkAPL.Markdown2HTML markdown
+~~~
+
+`markdown` is a vector of character vectors; `html` is the HTML of the body, and `ns.report` lists any problems found.
+
+For a complete HTML page, with CSS and all, use `Init`, `Process` and `MakeHTML_Doc`:
+
+~~~
+parms←MarkAPL.CreateParms
+parms.title←'My document'
+ns←MarkAPL.Init parms markdown
+ns←MarkAPL.Process ns
+html←ns.parms MarkAPL.MakeHTML_Doc ns.html
+~~~
+
+Note that `MakeHTML_Doc` needs to find the CSS files; see [`MakeHTML_Doc`](#) for details.
 
 
 A> ### The MarkAPL project
@@ -53,7 +71,7 @@ Note that this can have disastrous results when performed on invalid CSS. An err
 
 This method takes a filename as right argument. It expects the file to contain Markdown content. 
 
-By default a fully-fledged HTML page is created from that Markdown file with exactly the same filename except that the file extension is `.html` rather than `.md`.
+By default a fully-fledged HTML page is created from that Markdown file with exactly the same filename except that the file extension is `.html` rather than `.md`. Set `outputFilename` to write it elsewhere.
 
 However, instead of accepting the default parameters one can create a parameter namespace with:
 
@@ -61,7 +79,7 @@ However, instead of accepting the default parameters one can create a parameter 
 parms←MarkAPL.CreateParms
 ~~~
 
-and then amend parameters within `parms`. That parameter space `parms` then needs to be passed as left argument to the `ConvertMarkdownFile` method.
+and then amend parameters within `parms`. That parameter namespace `parms` then needs to be passed as left argument to the `ConvertMarkdownFile` method.
 
 Note that when the right argument is not empty then `inputFilename` must either be empty or identical with it, otherwise an error is signalled. This is because the input file is already defined by the right argument. With an empty right argument the file `inputFilename` points to is converted.
 
@@ -72,21 +90,21 @@ The shy result is `ns.report`: a possibly empty list of warnings and error messa
 
 This niladic function returns a namespace populated with parameters and their default values. 
 
-`CreateParms` tries to find for every parameter a value from the command line. If it cannot find them it will establish a default value.
+`CreateParms` takes the value of a parameter from the command line when it is given there as `name=value` (`lang=de` for example); all other parameters get their default value. `debug` cannot be set this way.
 
-The namespace returned by the `CreateParms` method has a built-in method `∆List` which is niladic and will return a matrix with two columns, the parameter name in the first column and the default value in the second column.
+The namespace returned by the `CreateParms` method has a built-in method `∆List` which is niladic and will return a matrix with two columns, the parameter name in the first column and its current value in the second column.
 
 Note that a value of `¯1` means that there is not really a default available, but a reasonable value will be determined at a later stage, usually depending on the context.
 
 
 ### `CreateHelpParms`
 
-This niladic function returns a namespace with parameters with default values. Internally it calls `CreateParms` and then adds some parameters that are required by the [`Help`](#) and [`Reference`](#ref_method) methods.
+This niladic function returns a namespace with parameters with default values. Internally it calls `CreateParms`, adds the parameter `viewInBrowser` that the [`Help`](#) and [`Reference`](#ref_method) methods need, and changes some defaults, `toc` and `numberHeaders` for example.
   
     
 ### `Execute`
 
-This function is used exclusively by test cases.
+This function is used exclusively by test cases. Under a runtime interpreter it signals "Invalid call".
   
         
 ### `Help`
@@ -96,14 +114,13 @@ The function lists all HTML files in the folder holding the documentation --- th
 It takes a Boolean right argument: 
 
 * 0 displays the selected HTML file with your default browser
-* 1 forces `Help` to recompile the HTML file from the Markdown file of the same name
-  and displays it with your default browser
+* 1 forces `Help` to recompile the HTML file from the Markdown file of the same name and displays it with your default browser
 
-You might specify an optional left argument: a parameter space, typically created by calling the `CreateHelpParms` method. This allows creating a document with non-default parameters. Of course this has only an effect when the right argument is a 1. 
+You might specify an optional left argument: a parameter namespace, typically created by calling the `CreateHelpParms` method. This allows creating a document with non-default parameters. Of course this has only an effect when the right argument is a 1. 
 
 Note that the Markdown files carry several embedded parameters --- those cannot be overridden by a parameter namespace unless you assign a 1 to `ignoreEmbeddedParms`.
 
-In order to enable `Help` to find the files (in case the defaults don't work) you must create a parameter space and then set `homeFolder` accordingly.
+In order to enable `Help` to find the files (in case the defaults don't work) you must create a parameter namespace and then set `homeFolder` accordingly.
 
 If you specify a 1 as right argument but `Help` can only find the HTML file but not the Markdown file it will ignore the right argument and just put the file on display with your default browser.
 
@@ -124,7 +141,7 @@ Takes a two-item-vector as right argument:
 
 Returns [the "ns" namespace](#).  
 
-`Init` works on a copy of the parameter namespace: the namespace you pass is left untouched, so you can use it again for another document. The parameters actually used --- including any embedded parameters found in the Markdown --- are available as `ns.parms`. Pass `ns.parms` on to `MakeHTML_Doc`. (Before version 16.0 `Init` changed the namespace passed to it.)
+`Init` works on a copy of the parameter namespace: the namespace you pass is left untouched, so you can use it again for another document. The parameters actually used --- including any embedded parameters found in the Markdown --- are available as `ns.parms`. Pass `ns.parms` on to `MakeHTML_Doc`.
 
 Note that after executing `Init` [`ns.report`](#report) might well carry warnings that are misleading. An example for this are links inside a LeanPub block: because the LeanPub stuff is already converted in `Init`, `MarkAPL` cannot (yet) judge whether the links are okay or not.
 
@@ -144,20 +161,22 @@ html←ns.parms MarkAPL.MakeHTML_Doc ns.html
 ~~~
 
 Like `Init`, `MakeHTML_Doc` leaves the namespace passed to it untouched.
+
+Unless `noCSS` is 1, `MakeHTML_Doc` injects the CSS files named by `screenCSS` and `printCSS` (or, with `linkToCSS` set to 1, links to them). They are taken from the folder `cssURL`, which defaults to the folder `Files` in `homeFolder`. `homeFolder` is set for you only when `MarkAPL` was loaded by Tatin; otherwise set it yourself, or set `cssURL`. A CSS file that cannot be found is reported by name with an error.
  
     
 ### `Markdown2HTML`
 
 This ambivalent function requires some Markdown as right argument.
 
-It returns (since version 1.7.0) a two-item vector (shy):
+It returns a two-item vector (shy):
 
 * The HTML.
 * The `ns` namespace. This allows you to check `ns.report` for problems.
 
 Without an --- optional --- left argument it creates just the HTML from the Markdown.
 
-However, you can also create a parameter space by calling `CreateParms` and set `outputFilename`. In that case it will create a fully-fledged HTML page from the Markdown and write it to that file. The generated page is also returned as result.
+However, you can also create a parameter namespace by calling `CreateParms` and set `outputFilename`. In that case it will create a fully-fledged HTML page from the Markdown and write it to that file. The generated page is also returned as result.
 
 Finally one can also set the `inputFilename` parameter. This is taken into account only when the right argument is empty: it reads the input file, expecting it to be Markdown, creates HTML5 from it and writes it to the output file if there is one. Again the HTML is also returned as result.
 
@@ -177,12 +196,11 @@ The function takes a Boolean right argument:
 * A 0 just views "MarkAPL.html" with your default browser.
 * A 1 forces it to recompile the file "MarkAPL.md" into "MarkAPL.html" and then puts it on display with your default browser.
 
-You might specify an optional left argument: a parameter space, typically created by calling the `CreateHelpParms` method. This allows creating a help file with non-default parameters. Of course this has only an effect when the right argument is a 1. 
+You might specify an optional left argument: a parameter namespace, typically created by calling the `CreateHelpParms` method. This allows creating a help file with non-default parameters. Of course this has only an effect when the right argument is a 1. 
 
-Note that the file "MarkAPL.md" carries several
-embedded parameters --- those cannot be overridden by a parameter namespace unless you assign a 1 to `ignoreEmbeddedParms`.
+Note that the file "MarkAPL.md" carries several embedded parameters --- those cannot be overridden by a parameter namespace unless you assign a 1 to `ignoreEmbeddedParms`.
 
-In order to enable `Reference` to find the file "MarkAPL.html" (in case the defaults don't work) you must create a parameter space and then set `homeFolder`.
+In order to enable `Reference` to find the file "MarkAPL.html" (in case the defaults don't work) you must create a parameter namespace and then set `homeFolder`.
 
 If you specify a 1 as right argument but `Reference` can only find the HTML file but not the Markdown file it will ignore the right argument and just put the file on display with your default browser.
 
@@ -255,11 +273,11 @@ You can list them with their default values:
  width                                                          900
 ~~~
 
-The function `∆List` lists all the variables in the parameter space with their corresponding values.
+The function `∆List` lists all the variables in the parameter namespace with their corresponding values.
 
-After making amendments the parameter space can be passed as the first argument to the `MarkAPL.Init` function. See [How-to](#) for details. 
+After making amendments the parameter namespace is passed as the first item of the right argument of `MarkAPL.Init`; see [How to](#) for an example.
 
-The parameters themselves are discussed in the `MarkAPL` reference.
+The parameters themselves are discussed in the [`MarkAPL` reference](https://download.aplteam.com/MarkAPL.html#parameters).
 
 
 ## Function calls
@@ -281,8 +299,7 @@ The purpose of this feature is to either inject simple text or one or more HTML 
 Notes:
 
 * You cannot inject Markdown block elements like lists, code blocks, block quotes, etc: it won't be processed anymore when the function is called. However, inline markup (`**`, `_`, `~~` etc) **is** recognized and processed, and so is typographical sugar, but only if `syntaxSugar` is 1.
-* The function name must always be fully qualified; that means the function 
-  cannot live in either a class instance or an unnamed namespace.
+* The function name must always be fully qualified; that means the function cannot live in either a class instance or an unnamed namespace.
 * The `ns` namespace is **always** provided as right argument to the function, therefore the function must be either monadic or dyadic.
 
 You may specify something to the right as in this example:
@@ -291,7 +308,7 @@ You may specify something to the right as in this example:
 This: ⍎⍎#.foo 1 2 'hello'⍎⍎ is the result.
 ~~~
 
-The array `1 2 'hello'` is however passed as **left** argument since `ns` is always passed as the right argument. The function must therefore accept a left argument: a monadic tradfn called that way is reported as "did crash".
+`1 2 'hello'` is passed as **left** argument since `ns` is always passed as the right argument. It is passed as it stands, as text: the function has to `⍎` it to get the array `1 2 'hello'`. The function must therefore accept a left argument: a monadic tradfn called that way is reported as "did crash".
 
 Notes:
 
@@ -306,7 +323,7 @@ The result of such an embedded function must be one of:
 
 Note that mixing Markdown and HTML blocks is **not permitted**. 
 
-In case the function returns an HTML block the function call must stand on its own on a line.
+In case the function returns an HTML block the function call must stand on its own on a line; otherwise this is reported, and the block is dropped.
 
 If an HTML block is returned then the function is responsible for the correct formatting. In particular a `<pre>` block **must** look like this otherwise you might not get the desired result:
 
@@ -319,12 +336,9 @@ Last line
 
 Notes:
 
-* If the function returns something that starts with a `<` and ends with a 
-  corresponding tag then it is recognized as an HTML block. You can prevent that by adding leading spaces.
-* The `<pre><code>` must go onto the same line as the first line of the code; 
-  otherwise you end up with a starting empty line. This is an HTML feature.
-* If the embedded function returns something with a depth different from 0, 1 
-  or 2 an error is thrown.
+* If the function returns something that starts with a `<` and ends with a corresponding tag then it is recognized as an HTML block. You can prevent that by adding leading spaces: the result is then processed as inline Markdown but not wrapped in a `<p>` tag.
+* The `<pre><code>` must go onto the same line as the first line of the code; otherwise you end up with a starting empty line. This is an HTML feature.
+* If the embedded function returns anything but text or a vector of text vectors (a number, for example, or something nested more deeply), this is reported and the call is dropped.
 * Anything that is supposed to be recognized as an HTML block **must not** carry leading spaces: an HTML block starts by definition with a `<` char.
 
 
@@ -335,11 +349,11 @@ Notes:
 
 The `ns` namespace is returned (created) by the `Init` method and modified by the `Process` method. It contains both input and output variables.
 
-Before `Process` is run the variables `emptyLines`, `leadingChars`, `markdown`, `markdownLC `and `withoutBlanks` hold data that is extracted from the Markdown. 
+Before `Process` is run the variables `emptyLines`, `leadingChars`, `markdown`, `markdownLC` and `withoutBlanks` hold data that is extracted from the Markdown. 
 
 `Process` then splits the Markdown into appropriate blocks, and processes them one after the other, and removes stuff accordingly from these variables. 
 
-At the same time the variable `ns.html` is collecting the resulting html. Other variables (`abbreviations`, `data`, `footnoteDefs`, `headers`, `linkRefs`, `parms`, `subToc` and `toc`) may or may not collect data in the process as well.
+At the same time the variable `ns.html` is collecting the resulting html. Other variables (`abbreviations`, `customIDs`, `data`, `embeddedParms`, `footnoteDefs`, `headers`, `linkRefs`, `parms`, `subToc` and `toc`) may or may not collect data in the process as well.
 
 The two variables `report` and `lineNumbers` are special, see there.
 
@@ -355,6 +369,10 @@ The namespace contains the following variables:
 
 A (possibly empty) matrix with two columns: the first one holds the abbreviation, the second one the explanation or comment. 
        
+#### `customIDs`
+
+A (possibly empty) matrix with two columns, one row for every header that got an ID of its own via special attributes (`{#xyz}`): the first column holds the bookmark name compiled from the header's caption, the second one the ID. This is how a link like `[Caption](#)` finds the header.
+
 #### `data`
 
 A (possibly empty) vector of two-item vectors, one for each name defined with `[data]:`. The first item holds the name, the second item the value.
@@ -418,7 +436,7 @@ After having created the `ns` namespace by calling `Init` this variable is empty
 
 #### `leadingChars`
 
-After having created the `ns` namespace by calling `Init` this variable contains a limited number of characters from `markdown`. Leading white-space is removed. This increases performance for many of the checks to be carried out by `Process`.  
+After having created the `ns` namespace by calling `Init` this variable contains the first 16 characters of every line in `markdown`, with leading white-space removed. This increases performance for many of the checks to be carried out by `Process`.  
 
 
 #### `lineNumbers`
@@ -427,8 +445,8 @@ After having created the `ns` namespace by calling `Init` this variable contains
 
 Notes:
 
-* Function calls (See "Embedded APL function calls" in the `MarkAPL` reference) can access the line numbers as well
-* Line numbers refer to the MarkDown rather than the HTML
+* [Function calls](#) can access the line numbers as well
+* Line numbers refer to the Markdown rather than the HTML
 * See also the parameter `lineNumberOffset` in the `MarkAPL` reference
   
 
@@ -466,7 +484,7 @@ A copy of the parameters passed to `Init`, with any embedded parameters applied 
 
 After having created the `ns` namespace by calling `Init` this variable is either empty or carries remarks from `Init`. Both the `Init` and the `Process` method might add remarks to this variable in case it finds something to complain about or comment on. However, you are advised to ignore warnings after having executed just `Init`. 
 
-Some methods print what they assign to `report` also to the session in case the parameter `verbose` is 1.
+If the parameter `verbose` is 1 then `Process` prints the report to the session once it is done, but only under a development version of Dyalog, not under a runtime interpreter.
 
 
 #### `subToc`
@@ -510,7 +528,7 @@ This chapter discusses all methods that help converting APL arrays into Markdown
 
 This helper method takes an APL matrix and converts it to a list definition in Markdown.
 
-Note that the table must have three columns:
+Note that the matrix must have three columns:
 
 1. List type. A 0 defines a bulleted list. Any positive integer starts an ordered list, and defines at the same time the starting point.
 2. Nesting level. The first row must start with nesting level 0 or 1.
@@ -590,10 +608,8 @@ Python|70|Nice
 Cobol|1|Oh\|dear
 
 Notes:
-* The first column is aligned to the left because the column title did not 
-  define anything and the data is not strictly numeric, therefore the default takes place which is left-aligned.
-* The second column is aligned to the right because the column title did not 
-  define anything and the data is numeric.
+* The first column is aligned to the left because the column title did not define anything and the data is not strictly numeric, therefore the default takes place which is left-aligned.
+* The second column is aligned to the right because the column title did not define anything and the data is numeric.
 * The third column is centered because that's what the column header defined.
 
 ## Problems
@@ -618,7 +634,7 @@ Please report any bugs to <mailto:kai@aplteam.com>. I appreciate:
 
 ### Unexpected results
 
-Before reporting a bug please check carefully your Markdown. More often than not mistakes in the Markdown are causing the problem.
+Before reporting a bug please carefully check your Markdown. More often than not mistakes in the Markdown are causing the problem.
 
 If you cannot work out why it goes wrong report it to me -- see the previous topic for how to report a problem.
 

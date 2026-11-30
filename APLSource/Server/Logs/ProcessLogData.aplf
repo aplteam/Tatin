@@ -12,13 +12,13 @@
      isPkgID←##.##.Registry.IsValidPackageID_Complete¨packageIDs~¨' ' ⍝ The bad boys might send crazy stuff, but it will hardly match a valid, complete package ID
      packageIDs←↑{ind←⍸'-'=⍵ ⋄ ((ind[1]-1)↑⍵)((ind[2]-1+ind[1])↑ind[1]↓⍵)(ind[2]↓⍵)}¨packageIDs
      r←packageIDs,date2
+     r←isPkgID⌿r                                ⍝ Before sorting: `isPkgID` is in the order of `data`
      r←r[⍋r[;3];]
      r←r[⍋r[;2];]
      r←r[⍋r[;1];]
      r←r[⍋r[;6];]
      r←r[⍋r[;5];]
      r←r[⍋r[;4];]
-     r←isPkgID⌿r
      r[;3]←r[;3]~¨' '                           ⍝ Version number might well carry trailing blanks
      r←{⍺,≢⍵}⌸r[;6~⍨⍳2⊃⍴r]                      ⍝ Without the day
  :EndIf

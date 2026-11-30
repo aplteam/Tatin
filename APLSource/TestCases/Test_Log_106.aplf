@@ -1,0 +1,17 @@
+ r←Test_Log_106(stopFlag batchFlag);⎕TRAP;L;lines;data
+⍝ `ProcessLogData` drops lines that look like a download but carry no valid package ID, and only those.
+⍝ All lines are from the same day, so the sorting changes their order: the invalid line comes first
+⍝ but sorts last. Applying the check after sorting would drop "aplteam-Foo-1.0.0" and keep the invalid one.
+ ⎕TRAP←(999 'C' '. ⍝ Deliberate error')(0 'N')
+ r←T._Failed
+
+ L←##.Server.Logs
+ lines←⊂'2024-01-03 10:00:00 GET 200 /zzz-Bad-1.0.0***Error'
+ lines,←⊂'2024-01-03 10:01:00 GET 200 /aplteam-Foo-1.0.0'
+ lines,←⊂'2024-01-03 10:02:00 GET 200 /aplteam-Goo-2.0.0'
+ data←L.ProcessLogData lines
+ →T.PassesIf 2=≢data
+ →T.PassesIf data[;1 2]≡2 2⍴'aplteam' 'Foo' 'aplteam' 'Goo'
+
+ r←T._OK
+⍝Done

@@ -1,0 +1,9 @@
+ r←IsHtmlContent content;start
+⍝ Returns 1 when `content`, typically the content of an HTTP response, is an HTML page.\\
+⍝ A server's error pages are HTML; they make no sense as an error message.
+ r←0
+ :If ' '=1↑0⍴content
+     start←⎕C 14↑content↓⍨+/∧\content∊' ',⎕UCS 9 10 13
+     r←('<!doctype html'≡start)∨'<html'≡5↑start
+ :EndIf
+⍝Done

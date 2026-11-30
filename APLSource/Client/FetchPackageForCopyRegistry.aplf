@@ -30,10 +30,10 @@
              qdmx←⎕DMX
              :If 90=qdmx.EN
                  errMsg←⎕EXCEPTION.Message,'; RC=',⍕qdmx.EN
-             :ElseIf ∨/'Internal Server Error (500)'⍷qdmx.EM
-                 errMsg←'Server returned 500 Internal Error'
              :ElseIf (⎕UCS 13)∊qdmx.EM
                  errMsg←⊃{⍺,' ',A.DLB ⍵}/(⎕UCS 13)(≠⊆⊢)qdmx.EM
+             :ElseIf Reg.ErrorNo=qdmx.EN
+                 errMsg←qdmx.EM
              :Else
                  errMsg←qdmx.EM,'; RC=',⍕qdmx.EN
              :EndIf

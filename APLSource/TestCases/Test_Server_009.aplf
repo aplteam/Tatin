@@ -9,6 +9,7 @@
  folder←¯1↓1⊃⎕NPARTS(¯1×(¯1↑folder)∊'/\')↓folder
 
  'Create!'F.CheckPath folder,'/Errors'
+ 1 ⎕NDELETE folder,'/Errors/StormGuard.txt'           ⍝ Otherwise the storm guard might hold the crash files back
  noOf←≢F.ListFiles folder,'/Errors'
 
  request←TC.R.NewRequest 0
@@ -16,10 +17,9 @@
  response←TC.SendAndReceive(TC.ReplaceRegistryAlias'[localhost]')request
 
  →T.PassesIf response.StatusCode≡500
- →T.PassesIf(2+noOf)=≢F.ListFiles folder,'/Errors'   ⍝ The HTML file and the DCF file
+ →T.PassesIf(3+noOf)=≢F.ListFiles folder,'/Errors'   ⍝ HTML + DCF + storm guard
 
  :If ~batchFlag
- :AndIf 'kai'≡⎕AN
      m←'You should have received an email from the local test server reporting a crash, correct?'
      →T.PassesIf 1 TC.YesOrNo m
  :EndIf

@@ -1,5 +1,5 @@
- r←Test_Server_721(stopFlag batchFlag);⎕TRAP;toPath;counter;flag;max
-⍝ Copy a maintenance file over that will cause a crash and check whether it was deal with properly
+ r←Test_Server_721(stopFlag batchFlag);⎕TRAP;toPath;counter;max;flag
+⍝ Copy a maintenance file over that will cause a crash and check whether it was dealt with properly
  ⎕TRAP←(999 'C' '. ⍝ Deliberate error')(0 'N')
  r←T._Failed
 
@@ -12,14 +12,13 @@
      ⎕DL 1
      flag←⎕NEXISTS toPath,'Crash.aplf.crashed'
  :Until flag∨max<counter←counter+1
- →T.GoToTidyUp max=counter
-
- r←T._OK
+ →T.GoToTidyUp~flag
 
  :If ~batchFlag
-     flag←1 TC.YesOrNo'Did you receive an email regarding the crash of a maintenance file?'
-     r←(1+flag)⊃T.(_Failed _OK)
+     →T.GoToTidyUp~1 TC.YesOrNo'Did you receive an email regarding the crash of a maintenance file?'
  :EndIf
+
+ r←T._OK
 
 ∆TidyUp:
  F.DeleteFile toPath,'Crash.aplf.crashed'

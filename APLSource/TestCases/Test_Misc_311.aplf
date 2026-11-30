@@ -1,0 +1,27 @@
+ r←Test_Misc_311(stopFlag batchFlag);⎕TRAP;dir;pkg;list;ref
+⍝ Folders whose name starts with a dot, like ".claude" or ".git", are ignored in a Registry: a local one
+⍝ does not list them (`Registry.Index.GetRegistryIndex`), and building the index of a managed one does not
+⍝ report them as skipped (`Registry.Index.Compile`). A folder that is not a package is still reported.
+ ⎕TRAP←(999 'C' '. ⍝ Deliberate error')(0 'N')
+ r←T._Failed
+
+ dir←∆GetTempDir''
+ pkg←'aplteam-APLGit-0.24.0'
+ (dir,'/')⎕NCOPY ∆TEMP_REGISTRY_FOLDER,'/',pkg
+ F.MkDir dir,'/.claude'
+ F.MkDir dir,'/not-a-package'
+
+ list←##.Registry.Index.GetRegistryIndex dir
+ →T.GoToTidyUp(⊂'.claude')∊list
+ →T.GoToTidyUp~∧/pkg'not-a-package'∊list
+
+ ref←##.Registry.Index.Compile dir
+ →T.GoToTidyUp 1≠≢ref.skipped
+ →T.GoToTidyUp~∨/'not-a-package'⍷⊃ref.skipped
+ →T.GoToTidyUp~∨/pkg⍷ref.index
+
+ r←T._OK
+
+∆TidyUp:
+ Assert 0=⊃F.RmDir dir
+⍝Done

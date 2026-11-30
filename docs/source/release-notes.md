@@ -45,6 +45,7 @@ For a complete list of fixes, added features, etc. see [Tatin on GitHub](https:/
     the Registry does not have was shown a bare "404: Not Found" rather than Tatin's error
     page. It now gets the error page, which names what was asked for.
   * When a server answered a request for a package with an error page, the whole HTML page became the error message. It is now "Server error on <URL> RC=<status code>".
+  * A folder in a Registry whose name starts with a dot, like `.git`, is now ignored: a local Registry listed it as a package, and a server logged an error for it when building the index.
   * A request for a path under "/v1/" that does not exist was answered with a 400 ("Invalid
     Request"), as if the request itself were malformed. It is now answered with a 404.
   * Deleting a package on a server could stop half-way, for example at a read-only file,

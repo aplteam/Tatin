@@ -1,0 +1,8 @@
+ r←∆ListRegistryFolders path
+⍝ Returns the folders in the Registry folder `path`, as `FilesAndDirs.ListDirs` does, but without folders
+⍝ whose name starts with a dot, like ".claude" or ".git": tools create them, and Tatin ignores them.
+ r←F.ListDirs path
+ :If 0<≢r
+     r←r/⍨'.'≠⊃¨{⊃,/1↓⎕NPARTS ⍵}¨r
+ :EndIf
+⍝Done

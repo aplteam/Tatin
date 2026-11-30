@@ -13,10 +13,11 @@
 ⍝ It also holds `skipped`: the folders that were left out because they hold no
 ⍝ "apl-package.json". Such a folder is not a package, a half-deleted one for example, and
 ⍝ including it would break everything that reads the configuration of each package.
+⍝ Folders whose name starts with a dot are dropped first and not reported; see `RemoveDotFolders`.
  ref←⎕NS''
  ref.skipped←''
  :Hold 'INDEX'
-     packageList←##.F.ListDirs path
+     packageList←RemoveDotFolders ##.F.ListDirs path
      :If 0<≢packageList
          bool←##.F.IsFile packageList,¨⊂'/apl-package.json'
          ref.skipped←(~bool)/packageList

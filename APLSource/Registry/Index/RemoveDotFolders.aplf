@@ -1,0 +1,10 @@
+ r←RemoveDotFolders folders
+⍝ Removes from `folders` every folder whose name starts with a dot, like ".git" or ".claude".\
+⍝ Tools create such folders in whatever folder they work in. Their names can never be package IDs,
+⍝ which start with a letter, so they are dropped without being reported.\
+⍝ `folders` are paths as `FilesAndDirs.ListDirs` returns them.
+ r←folders
+ :If 0<≢r
+     r←r/⍨'.'≠⊃¨{⊃,/1↓⎕NPARTS ⍵}¨r
+ :EndIf
+⍝Done

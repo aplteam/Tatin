@@ -768,6 +768,8 @@ folder=  | Download to this empty folder.
 unzip    | Unzip downloaded file/s and delete ZIPs.
 
 Note that `-all`, `-folder=` and `-unzip` only make sense when `-download` is specified.
+
+Usage data is off by default: a Registry offers it only when its administrator has switched it on in the INI file, see [`CONFIG:UsageData`](install-server.md#config). Otherwise the command reports "Command is not available".
 !!! detail inline end "Package downloads"
 
     A package request might be one person taking a quick look,
@@ -779,7 +781,7 @@ Note that `-all`, `-folder=` and `-unzip` only make sense when `-download` is sp
     These requests are flagged as part of a test and ignored when the usage data is compiled.
 
 
-Each month, Tatin saves its request log as a CSV file,
+Each month, a Tatin server with usage data switched on saves its request log as a CSV file,
 compresses it, makes it available for download as `usage-data-<YYYY>-<MM>.csv`,
 and deletes the previous usage file.
 For example, in May 2022 it saved `usage-data-2022-04.csv` and deleted `usage-data-2022-03.csv`.

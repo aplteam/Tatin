@@ -1,9 +1,11 @@
  response←request ReturnUsageDataFiles fullPath;filename
 ⍝ Returns a usage data file from the log folder; `fullPath` starts with "usage-data/".
 ⍝ Anything but a usage data file - the application log next to them, a path - gets the same 404
-⍝ as a file that does not exist; see `IsUsageDataFilename`.
+⍝ as a file that does not exist; see `IsUsageDataFilename`. So does any request when usage data is
+⍝ switched off; see `HasUsageData`.
  filename←{⍵↓⍨⌊/⍵⍳'/\'}fullPath
- :If IsUsageDataFilename filename
+ :If HasUsageData
+ :AndIf IsUsageDataFilename filename
      response←request ReturnFiles(∊P.LogFolder),filename
  :Else
      response←request Respond 404

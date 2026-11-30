@@ -1,6 +1,11 @@
  response←ReturnUsageData request;html;filename;list
 ⍝ Returns a page that offers information and download links for browser requests and lists
-⍝ and files in case of a JSON request
+⍝ and files in case of a JSON request.\
+⍝ A 404 when usage data is switched off; see `HasUsageData`.
+ :If ~HasUsageData
+     response←request Respond 404
+     :Return
+ :EndIf
  response←R.NewResponse request
  :If IsJsonRequest request.Headers
      :If 'list'≢request.Query

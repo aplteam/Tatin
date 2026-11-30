@@ -29,6 +29,7 @@ For a complete list of fixes, added features, etc. see [Tatin on GitHub](https:/
   * With `dry` set, the API function returns a vector of package IDs, and packages already available in the target folder are not listed unless `force` is set.
   * `-verbose=` was ignored; it now works as documented. Without it, the IDs of the packages copied are printed, followed by error messages, if any.
   * `CopyRegistry` requires the server it copies from to run at least version 0.129.0.
+* New INI entry `CONFIG:UsageData`: a server collects and publishes usage data only when it is 1. Usage data is off by default, so a server that should carry on collecting it needs `UsageData=1` in the `[CONFIG]` section of its INI file.
 * Bug fixes
   * When a dependency tree required two versions of the same major version of a package,
     the better one was established by comparing the version numbers character by character.

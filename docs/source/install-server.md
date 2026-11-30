@@ -70,6 +70,7 @@ ReloadWS | Flag: whether Tatin frequently checks for and reloads new versions of
 Secure | Flag: whether certificates are used (HTTPS) or not (HTTP).
 Sitemap | Flag: whether `/sitemap.xml` is served and `robots.txt` points at it.<br><br>If the entry is missing or 0 then a request for `/sitemap.xml` gets a 404.
 Title | Browser window or tab title for HTML pages.
+UsageData | Flag: whether the server collects and publishes [usage data](user-commands.md#usage-data).<br><br>Usage data is off by default: if the entry is missing or 0 then Tatin neither collects nor publishes any, the footer has no "Usage data" link, and the usage data page as well as the files return a 404.<br><br>Set it to 1 to have Tatin turn its log into usage data files once a month and offer them for download. This requires `[LOGGING]Log` to be 1, because the usage data is compiled from that log.
 
 
 ### `EMAIL`

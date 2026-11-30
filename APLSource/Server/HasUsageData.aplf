@@ -1,0 +1,10 @@
+ yesNo←HasUsageData
+⍝ Returns 1 only when the INI file carries an entry "CONFIG:UsageData" that is 1.\
+⍝ With 0 the server neither turns its log into usage data files nor publishes any: the footer
+⍝ has no "Usage data" link, and both "/v1/usage-data" and "/usage-data/..." return a 404.\
+⍝ A missing entry means 0: collecting usage data must be switched on explicitly.
+ yesNo←0
+ :If G.INI.Exist'CONFIG:UsageData'
+     yesNo←⊃G.INI.Get'CONFIG:UsageData'
+ :EndIf
+⍝Done

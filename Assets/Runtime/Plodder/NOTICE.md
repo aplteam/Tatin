@@ -1,11 +1,12 @@
 # Third-Party Licenses
 
-## Rumba 3.5.0
+## Rumba 3.5.3
 
 ```
 MIT License
 
 Copyright (c) 2018 Paul Mansour
+Copyright (c) 2026 Kai Jaeger
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal
@@ -52,7 +53,7 @@ out of or in connection with the software or the use or other dealings in the
 software.
 ```
 
-## aplteam-CommTools-2.0.2
+## aplteam-CommTools-3.2.0
 
 ```
 MIT License                                                                      
@@ -106,7 +107,7 @@ furnished to do so, subject to the following conditions:
                                                                                  
 ```
 
-## aplteam-HandleError-5.0.3
+## aplteam-HandleError-5.2.0
 
 ```
 MIT License
@@ -158,7 +159,7 @@ out of or in connection with the software or the use or other dealings in the
 software.
 ```
 
-## aplteam-MarkAPL-15.0.0
+## aplteam-MarkAPL-16.0.0
 
 ```
 MIT License                                                                      
@@ -183,6 +184,32 @@ furnished to do so, subject to the following conditions:
    out of, or in connection with the Software or the use or other dealings in the
    Software.                                                                     
                                                                                  
+```
+
+## aplteam-OS-4.0.0
+
+```
+MIT License
+
+Copyright (c) 2018 APL Team Ltd
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+The software is provided "as is", without warranty of any kind, express or
+implied, including but not limited to the warranties of merchantability,
+fitness for a particular purpose and non-infringement. In no event shall the
+authors or copyright holders be liable for any claim, damages or other
+liability, whether in an action of contract, tort or otherwise, arising from,
+out of or in connection with the software or the use or other dealings in the
+software.
 ```
 
 ## aplteam-OS-4.1.0

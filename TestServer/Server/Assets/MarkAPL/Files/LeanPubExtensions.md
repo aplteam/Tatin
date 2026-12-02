@@ -27,20 +27,20 @@ Asides or Text Boxes
 : Used to discuss tangential topics or provide advanced information.
 
 Specialties
-
+  
 : Distinct message types combined with icons for various purposes.
 
-Starting from version 3.6, `MarkAPL` has incorporated support for LeanPub extensions, enhancing Markdown with proper markup in all `MarkAPL` style sheets.
+`MarkAPL` supports these extensions when the parameter `leanpubExtensions` is 1, and all `MarkAPL` style sheets define styles for them.
+
+Asides and specialties must have an empty line before and after them in the Markdown. For that reason an extension on the very first line of a document is not recognised.
 
 Let's explore these extensions in detail.
-
-A LeanPub extension on the very first line of a document is not recognised.
 
 
 1. Highlighting Code
 -----------------
 
-Code highlighting involves using leanpub-start-insert and leanpub-end-insert tags as illustrated here:
+Code highlighting involves using `leanpub-start-insert` and `leanpub-end-insert` as illustrated here:
 
 ~~~
 life←{↑1 ⍵∨.∧3 4=+/,¯1 0 1∘.⊖¯1 0 1∘.⌽⊂⍵}
@@ -50,7 +50,7 @@ primeNumbers←{{⍵/⍨2=+⌿0=⍵∘.|⍵}⍳⍵}100
 dropLeadingBlanks←{(∨\' '≠⍵)/⍵}
 ~~~
 
-Note that the leanpub-*-insert strings in the code block above are visible but have no effect due to an escape character (\) before them in the document itself. 
+Note that the `leanpub-*-insert` strings in the code block above are visible but have no effect due to an escape character (`\`) before them in the document itself.
 
 Without the escape character, the result would be:
 
@@ -68,7 +68,7 @@ On the screen the line in question is highlighted by colour; when printed it is 
 2. Asides or Text Boxes
 -----------------------
 
-Asides require empty lines around them in Markdown to be recognized. A simple example:
+Every line of an aside starts with `A> `. A simple example:
 
 ~~~
 
@@ -123,9 +123,9 @@ A> Inline markup is available, too: **bold**, _italic_, `code`, whatever.
 
 Notes:
 
-* Any level-1 (`<h1>`) or level-2 (`<h2>`) header in an Aside will be converted to a level-3 header (`<h3>`), wherever it appears in the Aside. The reason is that many screenreaders read out all `<h1>` and all `<h2>` tags. Therefore the W3C recommends not using headers of the levels 1 and 2 unless they really are such headers.
+* Any level-1 (`<h1>`) or level-2 (`<h2>`) header in an Aside will be converted to a level-3 header (`<h3>`), wherever it appears in the Aside. The reason is that many screen readers read out all `<h1>` and all `<h2>` tags. Therefore the W3C recommends not using headers of the levels 1 and 2 unless they really are such headers.
 
-  Headers of the levels 3 to 6 are not changed, so you are in charge to give them the correct level.
+  Headers of the levels 3 to 6 are not changed, so it is up to you to give them the correct level.
 
 * Headers defined in an Aside do not make it into the table-of-contents, and therefore they don't show in Meddy's tree view --- representing the TOC --- either.
 
@@ -133,7 +133,7 @@ Notes:
 3. Specialties
 --------------
 
-Specialties are embraced by empty lines in Markdown. LeanPub offers special markup for various purposes:
+LeanPub offers special markup for various purposes:
 
 * Information
 * Discussions
@@ -143,9 +143,9 @@ Specialties are embraced by empty lines in Markdown. LeanPub offers special mark
 * Questions
 * Tips
 
-Detailed examples of each specialty are provided in the text.
+Examples of each specialty follow below.
 
-With version 12.0 the PNGs used as icons were converted into SVGs; they will be injected into the document if required, so the document is truly stand-alone even when LeanPub icons are used.
+The icons are SVGs that are injected into the document as required, so the document stays stand-alone even when LeanPub icons are used.
 
 
 ### Information
@@ -153,9 +153,7 @@ With version 12.0 the PNGs used as icons were converted into SVGs; they will be 
 This:
 
 ```
-~~~
 I> A piece of information.
-~~~
 ```
 
 leads to this:
@@ -165,26 +163,24 @@ I> A piece of information.
 Here is a more complex example:
 
 ```
-~~~
-I> # About Specialties 
+I> ### About Specialties
 I> All specialties share a number of properties:
 I>
 I> * They all have an icon to make it easier to identify them.
 I> * They all have plenty of white space around them in order to tell them apart from ordinary text.
 I>
-I> They can have headers and multiple paragraphs, but they can also have all the other stuff Markdown is offering, although it is not recommended to use them.
-~~~
+I> They can have headers and multiple paragraphs, and everything else Markdown offers, although you should use that with care.
 ```
 
 This is the result:
 
-I> ### About Specialties 
+I> ### About Specialties
 I> All specialties share a number of properties:
 I>
 I> * They all have an icon to make it easier to identify them.
-I> * They all have plenty of white space in order to tell them apart from ordinary text.
+I> * They all have plenty of white space around them in order to tell them apart from ordinary text.
 I>
-I> They can have headers and multiple paragraphs, but they can also have all the other stuff Markdown is offering, although you should use them with care.
+I> They can have headers and multiple paragraphs, and everything else Markdown offers, although you should use that with care.
 
 
 ### Discussions
@@ -199,13 +195,21 @@ results in:
 
 D> Reserve time for discussions
 
-More complex:
+A more complex example:
+
+```
+D> # Regarding Discussions
+D> * Reserve time for discussions
+D> * Start early
+```
+
+results in:
 
 D> # Regarding Discussions
 D> * Reserve time for discussions
 D> * Start early
 
-### Exercise
+### Exercises
 
 This:
 
@@ -217,13 +221,26 @@ results in:
 
 X> Today's exercise
 
-More complex:
+A more complex example:
+
+```
+X> ### Exercises
+X> #### First
+X> Do this!
+X> #### Second
+X> Do that! Random text with a couple of words. Random text with a couple of words. Random text with a couple of words.
+X> ~~~
+X> {(+⌿⍵)÷≢⍵}
+X> ~~~
+```
+
+results in:
 
 X> ### Exercises
 X> #### First
 X> Do this!
 X> #### Second
-X> Do that! Random text with a couple of words. Random text with a couple of words. Random text with a couple of words. Random text with a couple of words. Random text with a couple of words. 
+X> Do that! Random text with a couple of words. Random text with a couple of words. Random text with a couple of words.
 X> ~~~
 X> {(+⌿⍵)÷≢⍵}
 X> ~~~
@@ -240,13 +257,21 @@ results in:
 
 E> Errors exist only to be made. Off we go!
 
-More complex:
+A more complex example:
+
+```
+E> # About Errors
+E>
+E> There is so much more to say regarding errors...
+```
+
+results in:
 
 E> # About Errors
 E>
-E>  There is so much more to say regarding errors...
+E> There is so much more to say regarding errors...
 
-### Warning
+### Warnings
 
 This:
 
@@ -258,7 +283,14 @@ results in:
 
 W> Warnings: don't use the LeanPub extension too often.
 
-More complex:
+A more complex example:
+
+```
+W> # A word of warning
+W> Using the LeanPub extensions heavily is unlikely to be a good idea.
+```
+
+results in:
 
 W> # A word of warning
 W> Using the LeanPub extensions heavily is unlikely to be a good idea.
@@ -275,10 +307,17 @@ results in:
 
 Q> Any questions?!
 
-More complex:
+A more complex example:
 
-Q> # Question can be asked.
-Q> However, time is a scarce resource, so don't waste it on asking questions that will advertise you as a moron!
+```
+Q> # Questions can be asked
+Q> However, time is a scarce resource, so check whether the documentation already has the answer before you ask.
+```
+
+results in:
+
+Q> # Questions can be asked
+Q> However, time is a scarce resource, so check whether the documentation already has the answer before you ask.
 
 
 ### Tips
@@ -293,7 +332,14 @@ results in:
 
 T> Use the debugger for this.
 
-More complex:
+A more complex example:
+
+```
+T> # Finding bugs
+T> Using the debugger is an invaluable resource for identifying the cause of bugs.
+```
+
+results in:
 
 T> # Finding bugs
 T> Using the debugger is an invaluable resource for identifying the cause of bugs.
@@ -302,7 +348,7 @@ T> Using the debugger is an invaluable resource for identifying the cause of bug
 Behind the scenes
 -----------------
 
-All Leanpub extensions are converted into HTML independently from processing the main document. The HTML then replaces the Markdown as an HTML block. If necessary additional empty lines are inserted in order to keep the rows in line with the original ones. 
+All LeanPub extensions are converted into HTML independently from processing the main document. The HTML then replaces the Markdown as an HTML block. The original line numbers are kept, so reports still refer to the right lines of the Markdown.
 
 Because HTML blocks are left alone when the actual Markdown is processed that works pretty well. There is one downside however: since empty lines define the end of an HTML block, any empty lines within a LeanPub extension are converted into `&nbsp;` which in HTML speak is a non-breakable space.
 
@@ -312,10 +358,11 @@ This document refers to version 16.0 of `MarkAPL`.
 
 Kai Jaeger ⋄ 2020-10-31
 
-Last Update: 2026-10-31
+Last update: 2026-11-30
 
 
-[^leanPub]: <http://LeanPub.com>
+[^leanPub]: <https://leanpub.com>
+
 
 
 

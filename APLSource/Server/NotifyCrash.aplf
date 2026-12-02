@@ -1,0 +1,25 @@
+ NotifyCrash parms;record;qdmx
+⍝ HandleError's custom function (see `TatinAmendments`): writes a "crash" notification.
+⍝ `parms` is HandleError's parameter space, with the variables `Process` adds to it.
+⍝ It first calls Plodder's `SaveCrashRequest`, because `customFns` holds a single name and Tatin's replaces Plodder's. That saves the request the crashed thread was serving and adds a summary to `parms.addToMsg`, which goes into the record's body.
+⍝ HandleError writes the HTML report after the custom function, so the record names the file the report will be.
+⍝ With HandleError's storm guard on, HandleError does not call this function for a crash it holds back, and `stormSignature` and `stormCount` are added to the record.
+ :Trap parms.trapInternalErrors/0
+     P.SaveCrashRequest parms
+ :Else
+     qdmx←⎕DMX
+     parms.addToMsg←((⊆parms.addToMsg)~⊂''),⊂'SaveCrashRequest failed: ',qdmx.EM
+ :EndTrap
+ :If NotificationsAreActive
+     record←⎕NS''
+     record.type←'crash'
+     record.subject←'The Tatin server ',NotificationDomain,' has crashed'
+     record.body←⊃{⍺,(⎕UCS 10),⍵}/(⊆parms.LastError),(⊆parms.addToMsg)~⊂''
+     record.crashFilename←parms.crashFilename
+     record.attachments←,⊂parms.crashFilename,'.html'
+     :If 0<parms.⎕NC'stormSignature'
+         record.(stormSignature stormCount)←parms.(stormSignature stormCount)
+     :EndIf
+     WriteNotification record
+ :EndIf
+⍝Done

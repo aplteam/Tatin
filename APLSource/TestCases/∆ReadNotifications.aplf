@@ -1,0 +1,12 @@
+ r←∆ReadNotifications folder;files;file;lines
+⍝ Returns all records in the notifications files in `folder` as namespaces, oldest file first.
+ r←⍬
+ files←F.ListFiles folder,'*.txt'
+ :If 0<≢files
+     files←files[⍋↑files]
+     :For file :In files
+         lines←⊃⎕NGET file 1
+         r,←⎕JSON¨(0<≢¨lines)/lines
+     :EndFor
+ :EndIf
+⍝Done

@@ -1,0 +1,18 @@
+ {r}←WriteNotification record;parms;qdmx
+⍝ Appends `record`, a namespace with at least `type` and `subject`, to the current notifications file; see `GetNotificationParms`.
+⍝ The record gets a field `domain`, the name of this server; see `NotificationDomain`.
+⍝ Tatin only writes the records: whether and how they are delivered is up to whatever reads the folder, Morse for example.
+⍝ A record that was written is reported in the application log. A record that cannot be written is logged as an error rather than signalled, because the request or the crash it reports must not fail on its account. Errors 19 and 22 come from the file system, 11 from MorseWriter's checks of the INI values.
+⍝ The callers check `NotificationsAreActive` first.
+⍝ Returns the name of the notifications file, or an empty vector when nothing was written.
+ r←''
+ :Trap 11 19 22
+     parms←GetNotificationParms G.INI
+     record.domain←NotificationDomain
+     r←parms ##.MorseWriter.Write record
+     P.AppLog'Notification "',record.type,'" written to ',r,': ',record.subject
+ :Else
+     qdmx←⎕DMX
+     LogError'Writing a "',record.type,'" notification failed: ',qdmx.EM,(0<≢qdmx.Message)/'; ',qdmx.Message
+ :EndTrap
+⍝Done

@@ -1,0 +1,11 @@
+ NotifyDeleted packageIDs;record
+⍝ Writes a "deleted" notification for `packageIDs`, the packages that were deleted.
+ :If NotificationsAreActive
+     record←⎕NS''
+     record.type←'deleted'
+     record.subject←(⍕≢packageIDs),' package',((1≠≢packageIDs)/'s'),' deleted on ',NotificationDomain
+     record.body←⊃{⍺,(⎕UCS 10),⍵}/packageIDs
+     record.packageIDs←packageIDs
+     WriteNotification record
+ :EndIf
+⍝Done

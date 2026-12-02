@@ -20,7 +20,8 @@
                  (codeFile,'.executed')(⎕NMOVE Reg.F.ExecNfunction)codeFile
              :Else
                  qdmx←⎕DMX
-                 ('Culprit was the maintenance file ',⊃,/1↓⎕NPARTS codeFile)SendCrashMail ⍬
+                 LogError'Maintenance file ',(⊃,/1↓⎕NPARTS codeFile),' crashed: ',qdmx.EM,(0<≢qdmx.Message)/'; ',qdmx.Message
+                 NotifyMaintenanceCrash codeFile qdmx
                  (codeFile,'.crashed')(⎕NMOVE Reg.F.ExecNfunction)codeFile
              :EndTrap
          :EndIf

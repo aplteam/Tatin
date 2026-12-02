@@ -103,33 +103,22 @@ address             = '*'
 wait                = 1             ; If 1 wait for the user in an endless loop
 
 [TRAP]
-Folder              = '{home}../ServerData/Errors'     ; Crash file, HTML report etc.
+Folder              = '{home}../ServerData/Notifications/reports/'  ; Crash file, HTML report etc.; the sub-folder "reports/" of [NOTIFICATIONS]Folder
 Policy              = ¯1        ; ¯1=General error trapping in Runtime but not otherwise; 1=Trap and 0=don't trap. General means "above" Rumba
 Rumba               = 1         ; This has an effect only in development. Rumba traps all errors in Runtime in any case.
 
 
 [APP]                                                  ; Change the following settings according to your needs:
-Context             = '#.Tatin.Server'                 ; Where in the workspace does the application live?  (Ideally outside Plodder)
+Context             = '#.Tatin.Server'                 ; Where in the workspace doethe application live?  (Ideally outside Plodder)
 OnStart             = 'OnStart'                        ; Once called when the server starts
 ;OnHeader           = 'OnHeader'                       ; Especially useful for handling "Expect" with value "100-continue"
 OnRequest           = 'OnRequest'                      ; Called in the event of a request. Setting this is mandatory
 OnCongaTimeout      = 'OnHouseKeeping'                 ; Do any housekeeping here
 
 
-[EMAIL]             ; Tatin can send emails in case of crashes
-Active              = 1      			       ; On/off toggle for crash emails
-Domain              = '?'                              ; Used in the subject line  (*)
-SMTP_Server         = ''                               ; For example: smtp.gmail.com'
-Port                = 465
-From                = 'do-not-reply@your-domain.comv'  ; Sender of crash emails
-To                  = 'some-address@gmail.com'         ; Receiver of crash emails 
-Password            = '?'                              ; Must fit to "SendTo" which is also used as User-ID on the SMTP server
-;Body                = 'The Tatin server running at "<DOMAIN>" has crashed; see attached crash report'
-Body                = 'The Tatin server running at "<DOMAIN>" has crashed'
-CC                  = ''
-CC                 ,= '?'                              ; Receiver of crash emails
-gatekeeper          = ''                
-gatekeeper         ,= ''                               ; Gets a notification when a package is published/deleted; empty=no notification
-
-
-; *: "Domain" and "To" are displayed on each HTML page in the footer if both are not empty
+[NOTIFICATIONS]     ; Records of crashes and of published and deleted packages, for Morse or another program to deliver
+Active              = 1                                ; 1=write notifications; 0 or absent=don't
+Folder              = '{home}../ServerData/Notifications/'  ; One file per period
+Period              = 'year'                           ; year, month, week or day: a new file is started each period
+Stem                = 'notifications'                  ; File names are <stem>-<period>.txt, for example notifications-2026.txt
+Domain              = '?'                              ; Names this server in the subject of every notification

@@ -1,0 +1,11 @@
+ NotifyPublished packageID;record
+⍝ Writes a "published" notification for `packageID`, with the package configuration as body.
+ :If NotificationsAreActive
+     record←⎕NS''
+     record.type←'published'
+     record.subject←'Package was published on ',NotificationDomain,': ',packageID
+     record.body←⊃{⍺,(⎕UCS 10),⍵}/⊃F.NGET((Reg.AddSlash G.RegistryPath),packageID,'/',Reg.CFG_Name)1
+     record.packageID←packageID
+     WriteNotification record
+ :EndIf
+⍝Done

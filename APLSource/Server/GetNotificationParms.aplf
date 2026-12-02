@@ -1,0 +1,11 @@
+ parms←GetNotificationParms ini
+⍝ Returns a parameter space for `MorseWriter.Write`, built from the [NOTIFICATIONS] section of `ini`.
+⍝ "Folder" is mandatory. "Period" and "Stem" are optional: MorseWriter's defaults apply when they are missing.
+ parms←##.MorseWriter.CreateParms F.ExpandPath⊃ini.Get'NOTIFICATIONS:Folder'
+ :If ini.Exist'NOTIFICATIONS:Period'
+     parms.period←⊃ini.Get'NOTIFICATIONS:Period'
+ :EndIf
+ :If ini.Exist'NOTIFICATIONS:Stem'
+     parms.stem←⊃ini.Get'NOTIFICATIONS:Stem'
+ :EndIf
+⍝Done

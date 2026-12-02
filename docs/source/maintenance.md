@@ -38,7 +38,7 @@ The purpose is to change packages managed by a Tatin server.
     If a job crashes, the server
 
     1.  reports it to the log file
-    1.  emails a report to the maintainer (see [config](install-server.md#email))
+    1.  writes a crash notification (see [config](install-server.md#notifications))
     1.  renames the file from `*.aplf` to `*.crashed` to stop it being run again
 
 If the server finds APLFs in the Maintenance Folder during housekeeping, it loads and executes them.

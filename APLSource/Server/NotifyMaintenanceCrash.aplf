@@ -1,0 +1,11 @@
+ NotifyMaintenanceCrash(codeFile qdmx);record
+⍝ Writes a "crash" notification for the maintenance file `codeFile`, which failed with `qdmx`; see `ExecuteMaintenanceCode`.
+ :If NotificationsAreActive
+     record←⎕NS''
+     record.type←'crash'
+     record.subject←'A maintenance file crashed on ',NotificationDomain,': ',⊃,/1↓⎕NPARTS codeFile
+     record.body←⊃{⍺,(⎕UCS 10),⍵}/qdmx.DM
+     record.maintenanceFile←codeFile
+     WriteNotification record
+ :EndIf
+⍝Done

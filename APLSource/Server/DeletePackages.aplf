@@ -1,4 +1,4 @@
- response←DeletePackages request;b;deletePolicy;msg;msgs;noOfFailures;noOfOkay;okay;packageID;packageIDs;rc;regPath;statusCodes;⎕TRAP;packageID_;leftover
+ response←DeletePackages request;b;deletePolicy;msg;msgs;noOfFailures;noOfOkay;okay;packageID;packageIDs;regPath;statusCodes;⎕TRAP;packageID_;leftover
 ⍝ Delete one or more packages.\\
 ⍝ Whether deleting a package is an option is determined by the INI setting [CONFIG]DeletePackages
 ⍝ which is returned by `GetDeletePolicy` as a text vector.
@@ -39,11 +39,7 @@
      :EndFor
      okay←200=statusCodes
      :If ∨/okay
-         (rc msg)←Emails.SendMail_DeletedPkg G.INI(okay/packageIDs)
-         :If rc≠0
-             P.AppLog⊆'*** Error'
-             P.AppLog⊆'Sending email to gatekeeper with notification of a deleted package failed: ',(⍕∊rc)
-         :EndIf
+         NotifyDeleted okay/packageIDs
      :EndIf
      :If ∧/okay
          response←request Respond 200

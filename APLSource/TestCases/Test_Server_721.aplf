@@ -1,7 +1,10 @@
- r←Test_Server_721(stopFlag batchFlag);⎕TRAP;toPath;counter;max;flag
-⍝ Copy a maintenance file over that will cause a crash and check whether it was dealt with properly
+ r←Test_Server_721(stopFlag batchFlag);⎕TRAP;toPath;counter;max;flag;folder;noOfRecords;records;last
+⍝ A maintenance file that crashes is renamed to *.crashed and reported by a "crash" notification.
  ⎕TRAP←(999 'C' '. ⍝ Deliberate error')(0 'N')
  r←T._Failed
+
+ folder←∆GetNotificationsFolder
+ noOfRecords←≢∆ReadNotifications folder
 
  toPath←⊃,/1 ⎕NPARTS ∆TEMP_SERVER_FOLDER,'/../Server/Maintenance/'
  toPath ⎕NCOPY ∆TEMP_TEST_DATA,'/MaintenanceFiles/Crash.aplf'
@@ -14,9 +17,11 @@
  :Until flag∨max<counter←counter+1
  →T.GoToTidyUp~flag
 
- :If ~batchFlag
-     →T.GoToTidyUp~1 TC.YesOrNo'Did you receive an email regarding the crash of a maintenance file?'
- :EndIf
+ records←noOfRecords↓∆ReadNotifications folder
+ →T.GoToTidyUp 1≠≢records
+ last←⊃records
+ →T.GoToTidyUp'crash'≢last.type
+ →T.GoToTidyUp'Crash.aplf'≢⊃,/1↓⎕NPARTS last.maintenanceFile
 
  r←T._OK
 

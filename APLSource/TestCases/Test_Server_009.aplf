@@ -1,28 +1,31 @@
- r←Test_Server_009(stopFlag batchFlag);⎕TRAP;request;response;folder;noOf;ini;m
-⍝ Send a request that makes the server crash and then check email and look for dump files
+ r←Test_Server_009(stopFlag batchFlag);⎕TRAP;request;response;ini;reports;folder;noOf;noOfRecords;records;last
+⍝ A request that makes the server crash leaves the crash files and a "crash" notification behind.
  ⎕TRAP←(999 'C' '. ⍝ Deliberate error')(0 'N')
  r←T._Failed
 
  ini←⎕NEW ##.IniFiles(,⊂∆TEMP_SERVER_FOLDER,'/../Server/server.ini')
- folder←⊃ini.Get'TRAP:Folder'
- folder←'<TEMP>'⎕R(739⌶0)⊣folder
- folder←¯1↓1⊃⎕NPARTS(¯1×(¯1↑folder)∊'/\')↓folder
+ reports←'<TEMP>'⎕R(739⌶0)⊣⊃ini.Get'TRAP:Folder'
+ reports,←(~(¯1↑reports)∊'/\')/'/'
+ folder←∆GetNotificationsFolder
 
- 'Create!'F.CheckPath folder,'/Errors'
- 1 ⎕NDELETE folder,'/Errors/StormGuard.txt'           ⍝ Otherwise the storm guard might hold the crash files back
- noOf←≢F.ListFiles folder,'/Errors'
+ 'Create!'F.CheckPath reports
+ 1 ⎕NDELETE reports,'StormGuard.txt'           ⍝ Otherwise the storm guard might hold the crash files back
+ noOf←≢F.ListFiles reports
+ noOfRecords←≢∆ReadNotifications folder
 
  request←TC.R.NewRequest 0
  request.RequestTarget←'v1/crash'
  response←TC.SendAndReceive(TC.ReplaceRegistryAlias'[localhost]')request
 
  →T.PassesIf response.StatusCode≡500
- →T.PassesIf(3+noOf)=≢F.ListFiles folder,'/Errors'   ⍝ HTML + DCF + storm guard
+ →T.PassesIf(4+noOf)=≢F.ListFiles reports   ⍝ HTML + DCF + request + storm guard
 
- :If ~batchFlag
-     m←'You should have received an email from the local test server reporting a crash, correct?'
-     →T.PassesIf 1 TC.YesOrNo m
- :EndIf
+ records←noOfRecords↓∆ReadNotifications folder
+ →T.PassesIf 1=≢records
+ last←⊃records
+ →T.PassesIf'crash'≡last.type
+ →T.PassesIf ⎕NEXISTS⊃last.attachments
+ →T.PassesIf ⎕NEXISTS last.crashFilename,'.request.json'
 
  r←T._OK
 ⍝Done

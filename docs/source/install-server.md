@@ -73,10 +73,6 @@ Title | Browser window or tab title for HTML pages.
 UsageData | Flag: whether the server collects and publishes [usage data](user-commands.md#usage-data).<br><br>Usage data is off by default: if the entry is missing or 0 then Tatin neither collects nor publishes any, the footer has no "Usage data" link, and the usage data page as well as the files return a 404.<br><br>Set it to 1 to have Tatin turn its log into usage data files once a month and offer them for download. This requires `[LOGGING]Log` to be 1, because the usage data is compiled from that log.
 
 
-### `EMAIL`
-
-Your Tatin server can send alerts by email.
-
 ### `LICENSE`
 
 Names of the licenses (and URLs to their definitions) the server accepts.
@@ -108,6 +104,22 @@ to announce downtime due to maintenance.
 -----|----------------------------------------------------
 Text | Unless empty, inject as `<div><p>{text}</p></div>`
 CSS  | Unless empty, inject into the Text `<div>` as `style="{css}"`
+
+
+### `NOTIFICATIONS`
+
+Your Tatin server reports a crash, a published package and a deleted package by appending a record to a file. It does not deliver the records itself: a separate program reads the file and passes them on, by email for example.
+
+-------|----------------------------------------------------
+Active | Flag: whether records are written. If the entry is missing or 0, nothing is written.
+Folder | The folder that holds the files.
+Period | `'year'` (the default), `'month'`, `'week'` or `'day'`: a new file is started each period.
+Stem   | The first part of the file names, `'notifications'` by default. With the defaults, the records of 2026 go into `notifications-2026.txt`.
+Domain | The name of this server, used in the subject of every record.
+
+Each record is one line of JSON. It has the fields `type` (`crash`, `published` or `deleted`), `subject`, `body`, `domain` and `created`, a UTC timestamp.
+
+A crash record names the crash's HTML report in `attachments`. Point `[TRAP]Folder` at the sub-folder `reports/` of `Folder`: then a program that sees only `Folder`, in a Docker container of its own for example, can reach the reports as well.
 
 
 ## Start a local Tatin server

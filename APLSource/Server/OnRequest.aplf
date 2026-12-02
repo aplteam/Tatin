@@ -10,9 +10,10 @@
          ∘∘∘  ⍝ The client want the server to stop
      :EndIf
      :Hold 'App-Log'   ⍝ Used by `Logs.CheckLogFile` for blocking all requests when dealing with the APP log file (once a year)
-         :If 0=G.INI.Get'Trap:Policy'
+         :If A.IsDevelopment
+         :AndIf 0=G.INI.Get'Trap:Policy'
          :AndIf ~request.Connection.Server.Trap
-         ⍝ Invalidate Rumba's top level error trapping
+         ⍝ Invalidate Rumba's top level error trapping, but only in development: in a runtime an untrapped error ends the server
              ⎕SHADOW'⎕TRAP'
              ⎕TRAP←0 'S'
          :EndIf

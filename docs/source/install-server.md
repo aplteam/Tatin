@@ -122,6 +122,13 @@ Each record is one line of JSON. It has the fields `type` (`crash`, `published` 
 A crash record names the crash's HTML report in `attachments`. Point `[TRAP]Folder` at the sub-folder `reports/` of `Folder`: then a program that sees only `Folder`, in a Docker container of its own for example, can reach the reports as well.
 
 
+### `TRAP`
+
+-------|----------------------------------------------------
+Folder | The folder that keeps the crash files: the HTML report, the component file and the request that caused the crash. See [`NOTIFICATIONS`](#notifications) for where to put it.
+Policy | Flag: whether errors are trapped in a development session. In a runtime errors are always trapped, whatever the setting: an untrapped error would end the server without leaving a trace.<br><br>From 0.129.0 onwards `¯1`, which older INI files carry, is treated the same way as 1.
+
+
 ## Start a local Tatin server
 
 Start an instance of Dyalog with ample memory, and load the workspace `Server.dws`.

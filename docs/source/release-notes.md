@@ -25,6 +25,7 @@ For a complete list of fixes, added features, etc. see [Tatin on GitHub](https:/
   * A crashed maintenance file is now reported in the log file as well.
   * When the server crashes while serving a request, that request is now saved next to the crash files as `<crash>.request.json`, and the HTML report summarises it.
 * BREAKING CHANGE (server only): New INI entry `CONFIG:UsageData`: a server collects and publishes usage data only when it is 1. Usage data is off by default, so a server that should carry on collecting it needs `UsageData=1` in the `[CONFIG]` section of its INI file.
+* `[TRAP]Policy` applies to development sessions only: in a runtime errors are always trapped. Before, `Policy=0` in a runtime meant that any error ended the server without leaving a trace: no crash files, no log entry and no notification. `¯1`, which older INI files carry, is now treated the same way as 1.
 * `]Tatin.CopyRegistry` and its API equivalent `CopyRegistry` now work as designed:
   * By default the latest version of every major version of every package is copied. Before, every version was copied.
   * The new flag `-full` copies all versions of all packages.

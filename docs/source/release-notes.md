@@ -16,8 +16,15 @@ For a complete list of fixes, added features, etc. see [Tatin on GitHub](https:/
  
 ---
 
-## v0.129.0 ⋄ 2026-11-11
+## v0.129.0 ⋄ 2026-12-02
 
+* BREAKING CHANGE (server only): Notifications replace emails
+  * A server no longer sends emails, and the `[EMAIL]` section of the INI file is gone. Instead the server appends a record for every crash, published package and deleted package to a file, for a separate program to deliver; see the new INI section [`[NOTIFICATIONS]`](install-server.md#notifications).
+  * If you run a server, replace `[EMAIL]` with `[NOTIFICATIONS]` and point `[TRAP]Folder` at the sub-folder `reports/` of `[NOTIFICATIONS]Folder`: a crash record names the crash's HTML report.
+  * Every record written is reported in the log file, and so is a failure to write one.
+  * A crashed maintenance file is now reported in the log file as well.
+  * When the server crashes while serving a request, that request is now saved next to the crash files as `<crash>.request.json`, and the HTML report summarises it.
+* BREAKING CHANGE (server only): New INI entry `CONFIG:UsageData`: a server collects and publishes usage data only when it is 1. Usage data is off by default, so a server that should carry on collecting it needs `UsageData=1` in the `[CONFIG]` section of its INI file.
 * `]Tatin.CopyRegistry` and its API equivalent `CopyRegistry` now work as designed:
   * By default the latest version of every major version of every package is copied. Before, every version was copied.
   * The new flag `-full` copies all versions of all packages.
@@ -29,34 +36,17 @@ For a complete list of fixes, added features, etc. see [Tatin on GitHub](https:/
   * With `dry` set, the API function returns a vector of package IDs, and packages already available in the target folder are not listed unless `force` is set.
   * `-verbose=` was ignored; it now works as documented. Without it, the IDs of the packages copied are printed, followed by error messages, if any.
   * `CopyRegistry` requires the server it copies from to run at least version 0.129.0.
-* New INI entry `CONFIG:UsageData`: a server collects and publishes usage data only when it is 1. Usage data is off by default, so a server that should carry on collecting it needs `UsageData=1` in the `[CONFIG]` section of its INI file.
 * Bug fixes
-  * When a dependency tree required two versions of the same major version of a package,
-    the better one was established by comparing the version numbers character by character.
-    That made 4.9.0 better than 4.10.0, and a beta better than the release it led up to.
-  * When the build list was merged with a newly compiled one, a beta and the release it
-    led up to compared as equal, so which of the two survived depended on the order
-    they arrived in.
-  * A dependency tree or a build list that requires two different beta versions of the very
-    same version number is now refused. The beta part of a version number carries no order:
-    "1.1.1-feature" is neither better nor worse than "1.1.1-foo", so which of the two was
-    chosen depended on the order they arrived in. Where the publishing dates are known they
-    do settle the question, and those paths are unaffected.
-  * A browser asking for a package, a release, its configuration or its dependencies that
-    the Registry does not have was shown a bare "404: Not Found" rather than Tatin's error
-    page. It now gets the error page, which names what was asked for.
-  * When a server answered a request for a package with an error page, the whole HTML page became the error message. It is now "Server error on <URL> RC=<status code>".
+  * When a dependency tree required two versions of the same major version of a package, the better one was established by comparing the version numbers character by character. That made 4.9.0 better than 4.10.0, and a beta better than the release it led up to.
+  * When the build list was merged with a newly compiled one, a beta and the release it led up to compared as equal, so which of the two survived depended on the order they arrived in.
+  * A dependency tree or a build list that requires two different beta versions of the very same version number is now refused. The beta part of a version number carries no order: "1.1.1-feature" is neither better nor worse than "1.1.1-foo", so which of the two was chosen depended on the order they arrived in. Where the publishing dates are known they do settle the question, and those paths are unaffected.
+  * A browser asking for a package, a release, its configuration or its dependencies that the Registry does not have was shown a bare "404: Not Found" rather than Tatin's error page. It now gets the error page, which names what was asked for.
+  * When a server answered a request for a package with an error page, the whole HTML page became the error message. It is now `Server error on <URL> RC=<status code>`.
   * A folder in a Registry whose name starts with a dot, like `.git`, is now ignored: a local Registry listed it as a package, and a server logged an error for it when building the index.
   * The usage data could lose a valid download and keep an invalid request instead when both happened on the same day.
-  * A request for a path under "/v1/" that does not exist was answered with a 400 ("Invalid
-    Request"), as if the request itself were malformed. It is now answered with a 404.
-  * Deleting a package on a server could stop half-way, for example at a read-only file,
-    and leave a folder without its "apl-package.json" behind. The package folder is now
-    renamed first, which either works or changes nothing, and removed afterwards, read-only
-    files included. Should anything be left behind, it is logged.
-  * A folder in a server's Registry without an "apl-package.json" made the server fail on
-    start and on most requests. Such a folder is not a package; it is now ignored, and
-    reported in the log when the server starts.
+  * A request for a path under `/v1/` that does not exist was answered with a 400 ("Invalid Request"), as if the request itself were malformed. It is now answered with a 404.
+  * Deleting a package on a server could stop half-way, for example at a read-only file, and leave a folder without its `apl-package.json` behind. The package folder is now renamed first, which either works or changes nothing, and removed afterwards, read-only files included. Should anything be left behind, it is logged.
+  * A folder in a server's Registry without an `apl-package.json` made the server fail on start and on most requests. Such a folder is not a package; it is now ignored, and reported in the log when the server starts.
 
 ## v0.128.1 ⋄ 2026-10-25
 
@@ -188,6 +178,8 @@ This is a server-only release, the client has not changed.
   Note also that every page carries a title of its own now. Until this version all pages of a Registry shared one and the same title, which left anybody looking at a column of identical search results with no way of telling them apart.
 
 * URLs pointing to a help page that does not exist anymore are now correctly answered by a 301 (Redirect),
+
+
 
 
 

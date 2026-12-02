@@ -1,0 +1,15 @@
+ r←period PeriodName ts;year;week
+⍝ Returns the part of a file name that names the period `ts` falls into:
+⍝ 2026 (year), 2026-11 (month), 2026-W47 (week) or 2026-11-22 (day).
+⍝ Weeks are ISO 8601 weeks, so around New Year their year can differ from the calendar year.
+ :Select period
+ :Case 'year'
+     r←,'ZI4'⎕FMT 1 1⍴1↑ts
+ :Case 'month'
+     r←,'ZI4,<->,ZI2'⎕FMT 1 2⍴2↑ts
+ :Case 'week'
+     (year week)←IsoWeek ts
+     r←,'ZI4,<-W>,ZI2'⎕FMT 1 2⍴year week
+ :Case 'day'
+     r←,'ZI4,<->,ZI2,<->,ZI2'⎕FMT 1 3⍴3↑ts
+ :EndSelect

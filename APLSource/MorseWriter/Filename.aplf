@@ -1,0 +1,11 @@
+ filename←parms Filename ts
+⍝ Returns the name of the notification file that a record written at `ts` belongs to.\\
+⍝ `parms` is a namespace as returned by `CreateParms`; `ts` is a `⎕TS`-like vector in UTC.\\
+⍝ | period | file name                    |
+⍝ |--------|------------------------------|
+⍝ | year   | notifications-2026.txt       |
+⍝ | month  | notifications-2026-11.txt    |
+⍝ | week   | notifications-2026-W47.txt   |
+⍝ | day    | notifications-2026-11-22.txt |
+ CheckParms parms
+ filename←(AddSlash parms.folder),parms.stem,'-',(parms.period PeriodName ts),'.txt'

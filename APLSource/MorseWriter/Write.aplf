@@ -1,0 +1,26 @@
+ {filename}←parms Write record;json;now
+⍝ Appends `record` as one line of JSON to the notification file of the current period.
+⍝ Returns the name of that file.\\
+⍝ `parms` is a namespace as returned by `CreateParms`.\\
+⍝ `record` is a namespace that must hold `type`, a character vector that is not empty. Everything else in it is
+⍝ written as it is, so it must be something `⎕JSON` can express.\\
+⍝ `created` is added as an ISO 8601 timestamp in UTC (2026-11-22T14:03:11) unless `record`
+⍝ has one already. The caller's namespace is not changed.\\
+⍝ The file is chosen by the time of writing, so the first record of a new period starts a new
+⍝ file. Threads are serialised by a `:Hold`, and the file name is worked out inside it, so
+⍝ records arrive in time order even at the boundary between two periods.
+ CheckParms parms
+ 'The record must be a namespace'⎕SIGNAL 11/⍨9.1≠⎕NC⊂'record'
+ 'The record must hold "type"'⎕SIGNAL 11/⍨2.1≠record.⎕NC⊂'type'
+ 'The record''s "type" must be a character vector that is not empty'CheckForSimpleNonEmptyChar record.type
+ record←⎕NS record
+ :Hold 'MorseWriter: ',parms.folder
+     now←UtcNow
+     :If 0=record.⎕NC'created'
+         record.created←FormatTimestamp now
+     :EndIf
+     json←⎕JSON⍠'Compact' 1⊢record
+     filename←parms Filename now
+     3 ⎕MKDIR parms.folder
+     AppendLine filename json
+ :EndHold

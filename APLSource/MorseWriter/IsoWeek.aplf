@@ -1,0 +1,9 @@
+ (year week)←IsoWeek ts;dayNo;weekday;thursday
+⍝ Returns the ISO 8601 year and week of the date in `ts` (year month day ...).
+⍝ A week runs from Monday to Sunday and belongs to the year its Thursday falls into, so
+⍝ 31 December 2026 is in week 53 of 2026, and so is 1 January 2027.
+ dayNo←1 ⎕DT⊂3↑ts                       ⍝ Day 1 is Monday, 1 January 1900
+ weekday←1+7|dayNo-1                    ⍝ 1 is Monday, 7 is Sunday
+ thursday←dayNo+4-weekday
+ year←⊃⊃¯1 ⎕DT thursday
+ week←1+⌊(thursday-1 ⎕DT⊂year 1 1)÷7

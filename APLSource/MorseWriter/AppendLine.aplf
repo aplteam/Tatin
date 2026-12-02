@@ -1,0 +1,17 @@
+ AppendLine(filename text);tie;qdmx
+⍝ Appends `text` and a LF to `filename` as UTF-8, creating the file when needed.
+⍝ The LF is written explicitly: the bytes are the same on every platform, which matters
+⍝ because Morse reads the file by byte offset. The file is untied whatever happens.
+ :If ⎕NEXISTS filename
+     tie←filename ⎕NTIE 0
+ :Else
+     tie←filename ⎕NCREATE 0
+ :EndIf
+ :Trap 0                                ⍝ Only to untie the file; the error is signalled again
+     (⎕UCS'UTF-8'⎕UCS text,⎕UCS 10)⎕NAPPEND tie 80
+ :Else
+     qdmx←⎕DMX
+     ⎕NUNTIE tie
+     ⎕SIGNAL⊂qdmx.(('EN'EN)('Message'Message))
+ :EndTrap
+ ⎕NUNTIE tie

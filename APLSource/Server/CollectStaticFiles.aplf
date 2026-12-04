@@ -1,0 +1,12 @@
+ list←CollectStaticFiles dummy;folder
+⍝ Returns the names of the files in `folder` that are served as they are; see `RefreshStaticFileList`.
+⍝ Only the top level counts: sub-folders are ignored, and so are files whose name starts with a dot.
+⍝ Returns an empty vector when the folder is empty or does not exist.
+ list←''
+ folder←GetStaticFilesFolder
+ :If F.IsDir folder
+ :AndIf 0<≢list←F.ListFiles2 folder
+     list←{⊃,/1↓⎕NPARTS ⍵}¨list
+     list←('.'≠⊃¨list)/list
+ :EndIf
+⍝Done

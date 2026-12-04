@@ -1,0 +1,9 @@
+ {list}←RefreshStaticFileList dummy
+⍝ Establishes `G.StaticFiles`, the names of the files `Handle_GET` serves as they are from
+⍝ "StaticFiles/"; see `CollectStaticFiles`.
+⍝ Called by `OnStart` and by `OnHouseKeeping`, so a file dropped into the folder is served
+⍝ after the next housekeeping, without a restart. That matters for verification files: a
+⍝ search engine typically checks for one right after it was asked to.
+ list←CollectStaticFiles ⍬
+ G.StaticFiles←list
+⍝Done

@@ -10,6 +10,8 @@
      response←request ReturnFiles G.HTDOCS,'Assets/img/favicon.ico'
  :ElseIf IsIndexNowKeyRequest request.Path
      response←CreateIndexNowKeyFile request
+ :ElseIf IsStaticFileRequest request.Path                ⍝ After the files the server creates itself, so it cannot replace them
+     response←request ReturnFiles GetStaticFilesFolder,1↓request.Path
  :ElseIf IsOldDocsRequest request.Path
      response←request RedirectToDocs request.Path
  :Else
@@ -27,12 +29,12 @@
              :If Reg.IsValidPackageID_Complete packageID
                  response←request FetchPackage packageID        ⍝ It is a fully qualified packageID
              :Else
-                 response←request RespondNotFound ''            ⍝ Neither a valid package ID nor a proper REST request
+                 response←request RespondNotFound''            ⍝ Neither a valid package ID nor a proper REST request
              :EndIf
          :ElseIf request IsREST_v1 fullPath
              response←request Handle_GET_REST_Version1 fullPath
          :Else
-             response←request RespondNotFound ''                ⍝ Neither a valid package ID nor a proper REST request
+             response←request RespondNotFound''                ⍝ Neither a valid package ID nor a proper REST request
          :EndIf
      :EndIf
  :EndIf

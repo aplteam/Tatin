@@ -55,7 +55,7 @@ The rest of this page explains how each of those is arranged.
 
 That is deliberate, and it is the trap of the previous section seen from the other side. Disallowing a page you do not want indexed is self-defeating, because the crawler then never fetches it and never reads its `noindex`. Worse, a disallowed page that something links to can be indexed by its URL alone: the address appears in the results with no title and no description, which Google Search Console reports as "Indexed, though blocked by robots.txt". Every page that should stay out of an index therefore carries `noindex` and stays fetchable.
 
-It carries `Crawl-delay: 10`, a request to wait ten seconds between fetches. Google ignores it; Bing, Yandex and Yahoo honour it.
+It carries `Crawl-delay: 10`, a request to wait ten seconds between fetches. Google ignores it; Bing and Yandex honour it.
 
 With a sitemap switched on, `robots.txt` points at it.
 
@@ -79,10 +79,10 @@ Tatin lists the home page, the package list, the deprecated list, the group list
 
 The `<title>` is the strongest single statement a page makes about itself. It is the heading of the entry in a list of search results, and the text in a browser tab.
 
-Every Tatin page has its own, made of what the page is about followed by the registry's title:
+Every Tatin page has its own, made of what the page is about followed by `CONFIG:Title`. On tatin.dev, where that is `'Tatin'`, a package page is titled:
 
 ```
-aplteam-HttpCommand-5 - Tatin Registry
+aplteam-HttpCommand-5 - Tatin
 ```
 
 
@@ -98,6 +98,8 @@ Be clear about what this achieves. **It has no effect on ranking.** It is the pa
 This is the substantial one. It carries the package's README, fetched from GitHub. That gives the page prose written by the person who knows the package, describing what it does in the words a searcher would use. It also gives the page something no other page has, which is what makes it worth indexing at all.
 
 A package page covers one major version line, and shows the README of the newest release in that line. It is fetched from that release's own tag rather than from the default branch, so the documentation belongs to the release it describes. [Maintenance](maintenance.md) covers the files this creates and how to force a re-fetch.
+
+When the repository has no tag for that release, the README is fetched from the default branch instead, and the page says so. That happens only when the repository is named after the package: otherwise the README might belong to a different project. The default branch shows the project as it is today, so on the page of an older major version line it may well describe a newer one. Tagging every release avoids this.
 
 
 ## noindex on the details and dependencies pages
@@ -152,15 +154,27 @@ IndexNow turns that round: the site announces a URL that has changed. Bing and Y
 Two INI entries switch it on:
 
 `CONFIG:IndexNowKey`
-: Between 8 and 128 characters, made up of letters, digits and dashes. A UUID is a good
-  choice, with or without its dashes. Empty means off.
+: Between 8 and 128 characters, made up of letters, digits and dashes. A UUID is a good choice, with or without its dashes. Empty means off.
 
 `CONFIG:BaseURL`
 : Required as well. IndexNow wants absolute URLs, and the announcement is made in the background where there is no request to work the public host out from.
 
-Nothing else needs setting up. The protocol proves that whoever announces a URL controls the site by asking for a file named after the key, holding the key; Tatin serves that from the INI entry, so there is no file to create and the two can never disagree. With a key of `a1b2c3`, `https://your.registry/a1b2c3.txt` returns `a1b2c3`.
+IndexNow needs nothing else. The protocol proves that whoever announces a URL controls the site by asking for a file named after the key, holding the key; Tatin serves that from the INI entry, so there is no file to create and the two can never disagree. With a key of `a1b2c3`, `https://your.registry/a1b2c3.txt` returns `a1b2c3`.
 
 What is announced, and when: after something has been published, the package page of every major version line published since the last announcement, plus the home page and the package list, which both show what is new. The first run after switching this on announces nothing - it notes the time and stops - so that turning it on does not fire off one URL per package in the Registry.
+
+A successful announcement is not logged. A refusal is, and so is an error that stops the announcement. An announcement that does not reach IndexNow at all is not logged either; it is repeated at the next housekeeping. `apl-indexnow.json` in the Registry folder records when the last announcement went out and how many URLs it carried.
+
+
+## Site verification
+
+Google Search Console and Bing Webmaster Tools show how a search engine sees your site: which pages it has crawled and indexed, and why it left others out. Both first ask you to prove that you control the site. That is unrelated to the IndexNow key: having IndexNow set up does not verify a site with Bing.
+
+Google
+: Search Console offers several methods. For the meta tag, put the token it gives you into `CONFIG:GoogleSiteVerification`: every page then carries `<meta name="google-site-verification" content="…">` in its `<head>`. Alternatively put the HTML file Google offers into [`StaticFiles/`](install-server.md#static-files), or verify by DNS, which Search Console calls a "Domain property".
+
+Bing
+: Bing Webmaster Tools offers to import a site from Google Search Console, but asks for verification anyway. Of the methods it offers, two need no change to Tatin: the XML file and a DNS record. For the file, download `BingSiteAuth.xml` from Bing Webmaster Tools and put it into the folder [`StaticFiles/`](install-server.md#static-files) of the server. It is served from there as `/BingSiteAuth.xml` within a few seconds, without a restart.
 
 
 ## Keeping a registry out
@@ -186,4 +200,5 @@ A server that should disappear entirely needs both. Neither prevents access: the
 | `CONFIG:NoIndexing` | `0` | 1 puts `noindex` on every HTML page |
 | `CONFIG:X_Robots_Tag` | `''` | Set to `noindex` to keep non-HTML resources out as well |
 | `CONFIG:IndexNowKey` | `''` | A key switches IndexNow on; needs `CONFIG:BaseURL` as well |
+| `CONFIG:GoogleSiteVerification` | `''` | A token puts Google's verification meta tag on every page |
 

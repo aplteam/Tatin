@@ -64,6 +64,7 @@ AppName | Name used by Tatin for logging into the Windows Event Log.<br><br>The 
 BaseURL | The URL the outside world uses to reach this Registry, for example `https://tatin.dev`.<br><br>Leave it empty to have Tatin work the URL out from the request. That is reliable only while Tatin faces the Web itself: behind a [reverse proxy](secure-server.md#reverse-proxy) either set this or make the proxy send an `X-Forwarded-Proto` header, because otherwise `robots.txt` and `sitemap.xml` name the wrong scheme.
 Caption | `H1` element for HTML pages.
 DeletePackages | Deleting packages is: 0 – not allowed; 1 – allowed; 2 – allowed only for [betas](glossary.md).<br><br>The [Principal Registry](https://tatin.dev) will not delete anything. A build can always be reproduced.
+GoogleSiteVerification | The token Google Search Console offers for verifying the site with a meta tag. Unless empty, every page carries `<meta name="google-site-verification" content="…">` with it. See [Search engines](search-engines.md#site-verification).
 NoIndexing | Flag: whether every page tells search engines not to index it.<br><br>Switch this on for a test or a staging Registry: it stops those pages competing with the real one in search results. Note that `robots.txt` alone cannot achieve this, because a page that is never crawled is never seen to say so.
 Registry | Path to the registry.
 ReloadWS | Flag: whether Tatin frequently checks for and reloads new versions of workspace `Server.dws`, meaning it will effectively restart itself.<br><br>Not recommended in production, but can be helpful in development.
@@ -127,6 +128,18 @@ A crash record names the crash's HTML report in `attachments`. Point `[TRAP]Fold
 -------|----------------------------------------------------
 Folder | The folder that keeps the crash files: the HTML report, the component file and the request that caused the crash. See [`NOTIFICATIONS`](#notifications) for where to put it.
 Policy | Flag: whether errors are trapped in a development session. In a runtime errors are always trapped, whatever the setting: an untrapped error would end the server without leaving a trace.<br><br>From 0.129.0 onwards `¯1`, which older INI files carry, is treated the same way as 1.
+
+
+## Static files
+
+Some files must be reachable at the root of the site, and are specific to it: the verification files of search engines, like `BingSiteAuth.xml` for Bing Webmaster Tools, are an example. Put such files into the folder `StaticFiles/`, a sibling of `Assets/`. The server returns them as they are: `StaticFiles/BingSiteAuth.xml` is the answer to a request for `/BingSiteAuth.xml`.
+
+-   The folder is optional. If it does not exist or is empty, nothing is served from it.
+-   Only the top level counts: sub-folders are ignored, and so are files whose name starts with a dot.
+-   A file that is added or removed while the server is running is noticed at the next housekeeping, so within a few seconds and without a restart.
+-   Files the server creates itself, `robots.txt`, `sitemap.xml`, `favicon.ico`, `index.html` and the IndexNow key file, cannot be replaced this way. A file of such a name is ignored.
+
+Unlike `Assets/`, the folder does not come with a release, so an update of the server leaves it alone.
 
 
 ## Start a local Tatin server

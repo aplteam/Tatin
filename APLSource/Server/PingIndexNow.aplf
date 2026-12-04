@@ -1,4 +1,4 @@
- PingIndexNow registryPath;key;baseURL;stamp;ns;filename;lastPing;list;new;urls;url;maxUrls;qdmx
+ PingIndexNow registryPath;key;baseURL;stamp;ns;filename;lastPing;list;new;urls;url;maxUrls;qdmx;success
 ⍝ Tells IndexNow about the pages that changed since the last time it was told.
 ⍝ IndexNow is a protocol by which a site announces a changed URL instead of waiting to be
 ⍝ crawled. Bing and Yandex run it, and Seznam, Naver and Yep take part; Google does not, so
@@ -47,8 +47,8 @@
      :EndIf
      list←1 Reg.GetAllPackages registryPath         ⍝ [;1]=package ID, [;2]=publishing date
 ⍝ Both are "YYYY-MM-DD hh:mm:ss". They cannot be compared as they stand - characters have no
-⍝ order in APL, only = and ≠ - so the punctuation comes out and what is left is a number.
-     new←(({⍎⍵~'- :'}¨list[;2])>⍎lastPing~'- :')/list[;1]
+⍝ order in APL, so the punctuation comes out and what is left is a number.
+     new←((⊃∘A.ToNum¨list[;2]~¨⊂'- :')>⊃A.ToNum lastPing~'- :')/list[;1]
      :If 0=≢new
          RecordIndexNowPing registryPath stamp 0
          :Return
@@ -56,15 +56,18 @@
 ⍝ The pages that changed: one per major version line, plus the two that list what is new.
      urls←∪{baseURL,Reg.VersionOf_REST,'/packages/versions/',Reg.RemoveMinorAndPatch ⍵}¨new
      urls←(maxUrls⌊≢urls)↑urls
-     urls,←baseURL,'/'
+     urls,←⊂baseURL,'/'
      urls,←⊂baseURL,Reg.VersionOf_REST,'/packages'
+     success←⍬
      :For url :In urls
-         {}SubmitToIndexNow url key
+         success,←0≠SubmitToIndexNow url key
      :EndFor
-     RecordIndexNowPing registryPath stamp(≢urls)
+     :If ∧/success
+         RecordIndexNowPing registryPath stamp(≢urls)
+     :EndIf
  :Else
      qdmx←⎕DMX
-     LogError'Announcing to IndexNow stopped: ',qdmx.EM,'; RC=',⍕qdmx.EN
+     LogError'Announcing to IndexNow crashed: ',qdmx.EM,'; RC=',⍕qdmx.EN
  :EndTrap
  ∆INDEXNOW_TID←¯1
 ⍝Done

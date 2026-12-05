@@ -109,6 +109,53 @@ This is `/v1/credential-report`. Today's `robots.txt` no longer has a `Disallow`
 4. Consider adding registry data ("used by", dependencies) near the top of the package page.
 5. Export the report again in about four weeks to see whether the 177 old crawls have moved into the noindex group, and how many of the 68 package pages have been indexed.
 
+## Since then (state on 2026-12-05)
+
+### Google
+
+Indexing of `/v1/packages` and `/v1/groups` was requested in Search Console (next step 1).
+
+### Bing
+
+tatin.dev was added to Bing Webmaster Tools. The import from Search Console did nothing visible, so the site was added by URL instead. Bing's Site Scan reported two errors that Google hadn't mentioned, and Tatin 0.130.0 fixes both:
+
+- "Meta Description tag missing": only package pages had a `<meta name="description">`. The home page and the pages "Packages", "Groups", "Deprecated" and "Licenses" now have one too. The function that builds the tag is now called `CompileMetaDescription`.
+- "Title too short": the title was just "Tatin". The INI template now has `Title = 'Tatin APL package registry'`. An update doesn't touch an existing `server.ini`, so the entry on tatin.dev was changed by hand; its pages now carry titles like "Packages - Tatin APL package registry".
+
+Site Scan also reported "Alt attribute missing". That's the logo, which has `alt=""` on purpose: it is decorative, and the text next to it already says "Tatin".
+
+### Older major versions (next step 3)
+
+Tatin 0.130.0 implements suggested changes 1 to 4 from "Older major versions" (commit d47ed12a):
+
+- The page of an older major version carries `noindex` and is no longer in `sitemap.xml`.
+- It starts with a band that links to the latest major version.
+- When a package has more than one major version, every one of its package pages lists all of them in the side column ("Major version 14 — 1 release (latest)"), with links to the others.
+- An older major no longer shows a README fetched from the default branch. Whether a page is about an older major is decided when the page is built, so the README fetch itself is unchanged.
+
+Suggested change 5 (the major version in the description) was left out, since only the latest major is indexed now.
+
+All of it has been live on tatin.dev since 0.130.0-beta-10. Checked on 2026-12-05: ADOC-7 carries `noindex` and the band, ADOC-8 doesn't, both list the major versions, and the sitemap lists 78 package pages (one per package) instead of 135.
+
+### Missing tags
+
+The commits of eight of the releases in the list of 11 were found by comparing the files of the published package with every commit of the repository. They now have tags on GitHub: ADOC `v7.1.4`, CodeCoverage `v0.12.0`, DotNetZip `v2.3.1`, Execute `v3.0.2`, MarkAPL `v12.1.2`, SMTP `v1.0.0`, Tester2 `v3.11.1` and ZipArchive `v1.2.1`. SMTP 3 already had its tag (`v3.1.3`) and only needed its README fetched again. The READMEs of these nine were fetched again on tatin.dev.
+
+Two remain without a tag. No commit of MarkAPL matches release 11.1.0, and bkaw-JWTAPL isn't ours. Their pages now show no README at all instead of the wrong one.
+
+### Links into tatin.dev (next step 2)
+
+The README line was dropped. The package page already has an Install section, which is better than a line at the bottom of the README. And GitHub marks links in a README `nofollow`, which Google treats as a hint, so such a line counts for less than the report assumed.
+
+Instead, the Website field in the About box of 46 aplteam repositories now points to the package page of the latest major version, for example `https://tatin.dev/v1/packages/versions/aplteam-ADOC-8`. All of them were empty before. Deprecated `aplteam-APLGit-0` got none, because it lives in `aplteam/APLGit2`, which points to `aplteam-APLGit2-1`.
+
+That link goes out of date with every new major version. For now the `tatin-release` skill reminds of it; something that doesn't depend on remembering it would be better.
+
+### Still open
+
+- Registry data GitHub doesn't have ("used by", dependencies) near the top of the package page (next step 4).
+- Export the report again in early January 2027 (next step 5).
+
 ## TL;DR
 
 - Indexed pages went up from 50 to 359 by early October, then down to 258 by the end of November.
@@ -118,6 +165,7 @@ This is `/v1/credential-report`. Today's `robots.txt` no longer has a `Disallow`
 - Link to the tatin.dev package page from each package's README, and put registry data GitHub doesn't have ("used by", dependencies) near the top of the page.
 - Give older major versions `noindex`, take them out of the sitemap and link the majors of a package to each other.
 - 11 older majors show the README of a newer major because their repository has no tag for the release (ADOC 7.1.4, for example). Add the tags, or let the server fall back to the default branch only for the latest major.
+- Since then (2026-12-05): Bing's two errors are fixed; noindex for older majors, the band and the list of majors are live since 0.130.0-beta-10; 8 of the 11 missing tags were added; the Website field of 46 aplteam repositories now points to tatin.dev instead of a line in each README.
 
 
 

@@ -1,9 +1,11 @@
- r←CollectSitemapData dummy;list;majors;dates;uniqueMajors;latest;newest;releaseDate;pages;Newest
+ r←CollectSitemapData dummy;list;majors;dates;uniqueMajors;latest;newest;releaseDate;pages;Newest;packages;majorNos;bool
 ⍝ Returns a two-column matrix with everything that belongs into the sitemap:
 ⍝ [;1] the path, relative to the server's base URL
 ⍝ [;2] the date of the last modification in the format YYYY-MM-DD
 ⍝ "details" and "major_versions" pages are deliberately excluded: those are not meant to be indexed.
 ⍝ So are all pages that "robots.txt" tells the crawlers to stay away from.
+⍝ Of the package pages only the one of the latest major version of each package is listed: the
+⍝ pages of older major versions carry "noindex" (see `PrepareHtmlPageForVersionList`).
  Newest←{⊃⌽⍵[⍋⍵]}                                       ⍝ Dates are strings here, so ⌈/ is not an option
  releaseDate←3⊃Reg.Version
  uniqueMajors←latest←⍬
@@ -15,6 +17,10 @@
      uniqueMajors←∪majors
      latest←{Newest dates/⍨majors≡¨⊂⍵}¨uniqueMajors     ⍝ Newest release of every major version line
      newest←Newest dates                                ⍝ Newest release on this Registry
+     packages←{⍵↓⍨-'-'⍳⍨⌽⍵}¨uniqueMajors                ⍝ Group and name: all before the last hyphen
+     majorNos←{⊃2⊃⎕VFI ⍵↑⍨1-'-'⍳⍨⌽⍵}¨uniqueMajors       ⍝ All after it, as a number: as text, 9 would beat 15
+     bool←majorNos=(packages{⌈/⍵}⌸majorNos)[(∪packages)⍳packages]
+     (uniqueMajors latest)←(⊂bool)/¨uniqueMajors latest
  :EndIf
  pages←⊂(1↑'/')releaseDate
  pages,←⊂(Reg.VersionOf_REST,'/packages')newest

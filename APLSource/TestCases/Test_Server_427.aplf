@@ -1,0 +1,26 @@
+ r←Test_Server_427(stopFlag batchFlag);⎕TRAP;html
+⍝ The page of an older major version points to the latest one, and both list all major versions.
+⍝ That the older one carries "noindex" cannot be checked here: the INI file of the test server
+⍝ sets CONFIG:NoIndexing, so every page it serves carries the tag whatever the code does.
+ ⎕TRAP←(999 'C' '. ⍝ Deliberate error')(0 'N')
+ r←T._Failed
+
+ html←∆GetHtmlFromServer'[localhost]/v1/packages/versions/aplteam-APLProcess-0'
+ →T.PassesIf∨/'<div class="older-major-band">'⍷html
+ →T.PassesIf∨/'The latest is <a href="/v1/packages/versions/aplteam-APLProcess-1">major version 1</a>'⍷html
+ →T.PassesIf∨/'<section class="pkg-major-list">'⍷html
+ →T.PassesIf∨/'<li class="current"><span>Major version 0</span>'⍷html
+ →T.PassesIf∨/'<a href="/v1/packages/versions/aplteam-APLProcess-1">Major version 1</a>'⍷html
+
+ html←∆GetHtmlFromServer'[localhost]/v1/packages/versions/aplteam-APLProcess-1'
+ →T.PassesIf~∨/'<div class="older-major-band">'⍷html
+ →T.PassesIf∨/'<section class="pkg-major-list">'⍷html
+ →T.PassesIf∨/'<li class="current"><span>Major version 1</span>'⍷html
+ →T.PassesIf∨/'<a href="/v1/packages/versions/aplteam-APLProcess-0">Major version 0</a>'⍷html
+
+ html←∆GetHtmlFromServer'[localhost]/v1/packages/versions/aplteam-RideClient-0'   ⍝ Has a single major version
+ →T.PassesIf~∨/'<div class="older-major-band">'⍷html
+ →T.PassesIf~∨/'<section class="pkg-major-list">'⍷html
+
+ r←T._OK
+⍝Done

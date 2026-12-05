@@ -1,4 +1,4 @@
- r←GetReadmeSection packagePath;status;sourceUrl;ref;markdown;body;minSize;prefix
+ r←{branchOk}GetReadmeSection packagePath;status;sourceUrl;ref;markdown;body;minSize;prefix
 ⍝ Returns the HTML for the README of the package in `packagePath`, as a vector of character
 ⍝ vectors, or '' when there is nothing worth showing.
 ⍝ '' means "leave the section out altogether": no heading, and no notice saying that there
@@ -7,11 +7,22 @@
 ⍝ rather than against the text it renders to, which is an approximation - the Markdown
 ⍝ carries its own syntax - but a generous one: what it lets through is at worst a little
 ⍝ shorter than it looks.
+⍝ `branchOk` is optional and defaults to 1. A 0 leaves out a README that was fetched from the
+⍝ project's default branch rather than from the release's tag (see `GetReadmeUrls`). The page
+⍝ of an older major version passes a 0: the default branch describes the project as it is
+⍝ today, which is a newer major version. This is decided here rather than when the README is
+⍝ fetched, because a major version becomes an older one the moment a newer one is published,
+⍝ and its stored README would never be fetched again.
+ branchOk←{0<⎕NC ⍵:⍎⍵ ⋄ 1}'branchOk'
  r←''
  minSize←200
  prefix←'readme-'                                   ⍝ Keeps the README's ids clear of the page's own
  (status sourceUrl ref markdown)←ReadStoredReadme packagePath
  :If 'ok'≢status
+     :Return
+ :EndIf
+ :If 'branch'≡ref
+ :AndIf ~branchOk
      :Return
  :EndIf
  :If minSize>≢markdown

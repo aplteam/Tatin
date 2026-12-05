@@ -1,4 +1,4 @@
- html←PrepareHtmlPageForVersionList(packageID data);newestPath;cfg;description;deprecated;majorLine;parts;group;name;title;caption;head;menuItem;crumbs;readme;tags;tagList
+ html←PrepareHtmlPageForVersionList(packageID data);newestPath;cfg;description;deprecated;majorLine;parts;group;name;title;caption;head;menuItem;crumbs;readme;tags;tagList;majors;majorNos;latestMajor;currentMajor;isOlderMajor
 ⍝ The package page: the releases of one major version of a package, or of all its major
 ⍝ versions when the request named none.
 ⍝ `data` holds one row per release: [;1] package ID, [;2] publishing date.
@@ -9,6 +9,12 @@
 ⍝ last there, so after the ⊖ it is the first row.
 ⍝ A deprecated package gets a band that says so, and no install command: nobody should be
 ⍝ invited to install it. The menu then marks "Deprecated" rather than "Packages".
+⍝ Only the latest major version of a package is offered for indexing. The page of an older one
+⍝ carries "noindex", a band pointing to the latest one, and no ReadMe fetched from the default
+⍝ branch: that describes the project as it is today, which is a newer major version. Search
+⍝ engines would otherwise see the major versions of a package as near-duplicates of one another,
+⍝ and keep none of them. A package with more than one major version lists them all in the side
+⍝ column, so that visitors and crawlers can get from one to another.
  data←⊖data
  newestPath←G.RegistryPath,'/',⊃data[1;1]
  cfg←ReadPackageConfig newestPath
@@ -24,6 +30,21 @@
      title←'all major versions'
      caption←'in all major versions'
  :EndIf
+ majors←ListMajorVersions group,'-',name            ⍝ [;2] major version number, [;3] number of releases
+ majorNos←{⊃2⊃⎕VFI ⍵}¨majors[;2]
+ majors←majors[⍒majorNos;]                          ⍝ By number: as text, 9 would come after 15
+ latestMajor←currentMajor←''
+ :If 0<≢majors
+     latestMajor←⊃majors[1;2]
+ :EndIf
+ :If 3=≢parts
+     currentMajor←3⊃parts
+ :EndIf
+ isOlderMajor←0
+ :If 0<≢currentMajor
+ :AndIf 0<≢majorNos
+     isOlderMajor←(⊃2⊃⎕VFI currentMajor)<⌈/majorNos
+ :EndIf
  head←CompileMetaDescription description
  head,←⊂'<script src="/Assets/JS/package-page.js" defer></script>'
  :If deprecated
@@ -35,7 +56,7 @@
      head,←GetJavaScriptForCopyButton ⍬
  :EndIf
  crumbs,←(⊂group(GetGroupHref group)),⊂name''
- html←(⍬ packageID menuItem)HtmlHeader head
+ html←((isOlderMajor/1)packageID menuItem)HtmlHeader head   ⍝ ⍬ for the latest leaves it to the INI file
  html,←⊂'<div class="page-head',(deprecated/' is-deprecated'),'">'
  html,←⊂GetBreadcrumb crumbs
  html,←⊂'<h2>',(EscapeSpecialChars name),' <span class="page-sub">',title,'</span></h2>'
@@ -46,16 +67,22 @@
  :If deprecated
      html,←GetDeprecatedBand('' GetConfigValue cfg'deprecateComment')
  :EndIf
+ :If isOlderMajor
+     html,←GetOlderMajorBand group name latestMajor
+ :EndIf
  html,←GetPackageFacts cfg
  :If ~deprecated
      html,←GetInstallInfo majorLine
  :EndIf
 ⍝ Without a ReadMe the releases move over into its place rather than leave a hole there
- readme←GetReadmeSection newestPath
+ readme←(~isOlderMajor)GetReadmeSection newestPath
  html,←⊂'<div class="pkg-body',((0=≢readme)/' no-readme'),'">'
  html,←readme
  html,←⊂'<aside class="pkg-aside">'
  html,←GetReleaseList data caption
+ :If 1<≢majors
+     html,←currentMajor GetMajorVersionsSection group name majors
+ :EndIf
  tags←'' GetConfigValue cfg'tags'
  tagList←','(≠⊆⊢)'\s*[,;]\s*'⎕R','⊣tags
  :If 0<≢tagList

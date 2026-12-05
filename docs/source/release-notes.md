@@ -16,13 +16,17 @@ For a complete list of fixes, added features, etc. see [Tatin on GitHub](https:/
  
 ---
 
-## v0.130.0 ⋄ 2026-12-04
+## v0.130.0 ⋄ 2026-12-05
 
 * A server now serves the files in the new, optional folder `StaticFiles/`, a sibling of `Assets/`, as they are from the root of the site: `StaticFiles/BingSiteAuth.xml` is returned for `/BingSiteAuth.xml`, for example. Unlike `Assets/`, the folder does not come with a release, so an update leaves it alone. See [Static files](install-server.md#static-files).
 * XML files under `Assets/` are now served as `application/xml` instead of `text/html`.
 * New INI entry `CONFIG:GoogleSiteVerification`: when it is not empty, every page carries Google's verification meta tag with that token. Before, every Tatin server carried the token that verifies tatin.dev; a server that relies on the meta tag needs the entry now.
 * The home page and the pages "Packages", "Groups", "Deprecated" and "Licenses" now carry a `<meta name="description">`, as package pages already did. Bing Webmaster Tools reports a page without one as an error.
 * The INI template now sets `CONFIG:Title` to `'Tatin APL package registry'` instead of `'Tatin'`. The title ends every page's `<title>`, so it shows in browser tabs and search results, and Bing reports `'Tatin'` on its own as too short. An update does not touch an existing `server.ini`: change the entry there if you want the new title.
+* Only the latest major version of a package is offered for indexing. The package pages of older major versions carry `noindex` and are no longer listed in the sitemap: to a search engine they looked like near-duplicates of the latest one, and it often kept none of them. See [noindex on older major versions](search-engines.md#noindex-on-older-major-versions).
+* The package page of an older major version starts with a band that names the latest major version and links to it.
+* When a package has more than one major version, its package pages list all of them in the side column.
+* The package page of an older major version no longer shows a README fetched from the project's default branch. That README describes the project as it is today, which is a newer major version. A README fetched from the release's own tag is shown as before.
 * Bug fixes
   * IndexNow: the home page was never announced. Instead, every character of its URL was sent as a URL of its own.
   * IndexNow: when IndexNow could not be reached, the pages of that announcement were never announced. They are now announced at the next attempt.
@@ -190,4 +194,5 @@ This is a server-only release, the client has not changed.
   Note also that every page carries a title of its own now. Until this version all pages of a Registry shared one and the same title, which left anybody looking at a column of identical search results with no way of telling them apart.
 
 * URLs pointing to a help page that does not exist anymore are now correctly answered by a 301 (Redirect),
+
 

@@ -41,7 +41,7 @@ Tatin treats each major version as a distinct package, so one package name produ
 
 | URL | What it is | How it is treated |
 |---|---|---|
-| `/v1/packages/versions/<name>-<major>` | **The package page**: description, install command, README, list of releases | Listed in the sitemap. This is the page meant to be found |
+| `/v1/packages/versions/<name>-<major>` | **The package page**: description, install command, README, list of releases | For the latest major version: listed in the sitemap. This is the page meant to be found. For older major versions: `noindex` |
 | `/v1/packages/details/<package-id>` | One release and its configuration | `noindex` |
 | `/v1/packages/dependencies/<package-id>` | The dependencies of one release | `noindex` |
 | `/v1/packages/major_versions/<name>` | A list of the major version lines | `noindex` |
@@ -66,7 +66,7 @@ A sitemap lists the pages you would like a crawler to know about, with the date 
 
 Set `CONFIG:Sitemap = 1` to serve one. Without it `/sitemap.xml` returns a 404.
 
-Tatin lists the home page, the package list, the deprecated list, the group list, the licences page when there is one and **one page per major version line**, which is to say the package pages. It leaves out the `details`, `dependencies` and `major_versions` pages deliberately: there is no sense inviting a crawler to spend its time on pages you have just asked it not to index.
+Tatin lists the home page, the package list, the deprecated list, the group list, the licences page when there is one and **one package page per package**, the one of its latest major version line. It leaves out the pages of older major version lines, and the `details`, `dependencies` and `major_versions` pages, deliberately: there is no sense inviting a crawler to spend its time on pages you have just asked it not to index.
 
 !!! danger "Behind a reverse proxy, set `CONFIG:BaseURL`"
 
@@ -101,7 +101,19 @@ This is the substantial one. It carries the package's README, fetched from GitHu
 
 A package page covers one major version line, and shows the README of the newest release in that line. It is fetched from that release's own tag rather than from the default branch, so the documentation belongs to the release it describes. [Maintenance](maintenance.md) covers the files this creates and how to force a re-fetch.
 
-When the repository has no tag for that release, the README is fetched from the default branch instead, and the page says so. That happens only when the repository is named after the package: otherwise the README might belong to a different project. The default branch shows the project as it is today, so on the page of an older major version line it may well describe a newer one. Tagging every release avoids this.
+When the repository has no tag for that release, the README is fetched from the default branch instead, and the page says so. That happens only when the repository is named after the package: otherwise the README might belong to a different project. The default branch shows the project as it is today, which on the page of an older major version line is a newer major version. Such a page therefore shows no README from the default branch at all. Tagging every release avoids the gap.
+
+
+## noindex on older major versions
+
+A package with several major version lines has a package page for each of them. Their READMEs are often almost the same, so to a search engine those pages look like near-duplicates of one another, and it may keep none of them.
+
+Only the page of the latest major version line is offered for indexing. The pages of the older ones carry `noindex`, and the sitemap lists only the latest one of each package. The older pages are still there for anybody who needs them:
+
+* Every package page of a package with more than one major version line lists all of them in its side column, so people and crawlers alike can get from one to another.
+* The page of an older major version line starts with a band naming the latest one, with a link to it.
+
+A canonical link from the older pages to the latest one would not do. The pages are not copies of one another: they differ in their releases, their install command and often their README. A search engine honours a canonical link only between pages it considers duplicates, so it would most likely ignore the link, as explained for the `details` pages below.
 
 
 ## noindex on the details and dependencies pages

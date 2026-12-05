@@ -1,0 +1,26 @@
+ r←current GetMajorVersionsSection(group name majors);i;major;noOfReleases;label;info
+⍝ Returns the "Major versions" section for the side column of a package page, as a vector of
+⍝ character vectors: one entry per major version of the package, the latest first.
+⍝ `majors` comes from `ListMajorVersions`, sorted by number with the latest first:
+⍝ [;2] major version number, [;3] number of releases.
+⍝ `current` is the major version the page is about: it is listed but not linked. Pass '' on
+⍝ the page that shows all major versions.
+⍝ Only the latest major version of a package is offered for indexing (see `CollectSitemapData`
+⍝ and `PrepareHtmlPageForVersionList`), so these links are how visitors and crawlers alike get
+⍝ from one major version to another.
+ r←⊂'<section class="pkg-major-list">'
+ r,←⊂'<h3>Major versions</h3>'
+ r,←⊂'<ul>'
+ :For i :In ⍳≢majors
+     (major noOfReleases)←majors[i;2 3]
+     label←'Major version ',major
+     info←' — <span class="major-info">',(⍕noOfReleases),' release',((1≠noOfReleases)/'s'),((1=i)/' (<span class="latest">latest</span>)'),'</span>'
+     :If major≡current
+         r,←⊂'<li class="current"><span>',label,'</span>',info,'</li>'
+     :Else
+         r,←⊂'<li><a href="',Reg.VersionOf_REST,'/packages/versions/',group,'-',name,'-',major,'">',label,'</a>',info,'</li>'
+     :EndIf
+ :EndFor
+ r,←⊂'</ul>'
+ r,←⊂'</section>'
+⍝Done

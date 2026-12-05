@@ -1,0 +1,10 @@
+ r←GetOlderMajorBand(group name latestMajor)
+⍝ Returns the band that tells a visitor on the page of an older major version which major
+⍝ version is the latest one, with a link to it, as a vector of character vectors.
+⍝ Such a page carries "noindex" (see `PrepareHtmlPageForVersionList`), so search engines no
+⍝ longer send anybody there, but links on other sites and old bookmarks still do, and those
+⍝ visitors should not have to go looking for the newer major version.
+ r←⊂'<div class="older-major-band">'
+ r,←⊂'<p>This is an older major version. The latest is <a href="',Reg.VersionOf_REST,'/packages/versions/',group,'-',name,'-',latestMajor,'">major version ',latestMajor,'</a>.</p>'
+ r,←⊂'</div>'
+⍝Done

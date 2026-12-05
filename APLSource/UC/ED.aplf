@@ -1,1 +1,9 @@
- ED←{⎕ED⍠('EditName' 'Disallow')⊣⍵}
+ {r}←ED name
+⍝ Lets the user edit `name` with ⎕ED. `EditJson` and `EditText` copy this function into the namespace that holds `name`.\
+⍝ When a test case has established a function `#.∆EditStub` (and shadowed it with `#.⎕SHADOW`), that function is called
+⍝ instead, with the namespace as left and the name as right argument, so that the test case needs no user.
+ :If 3=#.⎕NC'∆EditStub'
+     r←⎕THIS #.∆EditStub name
+ :Else
+     r←⎕ED⍠('EditName' 'Disallow')⊣name
+ :EndIf

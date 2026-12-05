@@ -1,15 +1,11 @@
  r←Test_UC_008(stopFlag batchFlag);⎕TRAP;rc;msg;res1;res2;res3;res4;res5;res;tempDir;ns;config
 ⍝ Exercise ]Tatin.PackageConfig locally
+⍝ A stub stands in for the user who specifies both "name" and "group" in the edit window.
  ⎕TRAP←(999 'C' '. ⍝ Deliberate error')(0 'N')
  r←T._Failed
 
- :If batchFlag
-     →0,r←T._NoBatchTest
- :EndIf
-
- :If ~1 TC.YesOrNo'This test requires you to specify both "name" & "group" in a ⎕ED window; continue?'
-     →0,r←T._Inactive ⍝ the user did cancel
- :EndIf
+ #.⎕SHADOW'∆EditStub'
+ ∆FixEditStub'∆EditStub_SetNameAndGroup'
 
  tempDir←∆GetTempDir''
  ns←TC.InitPackageConfig ⍬

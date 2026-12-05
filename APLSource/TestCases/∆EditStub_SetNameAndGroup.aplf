@@ -1,0 +1,7 @@
+ r←ns ∆EditStub_SetNameAndGroup name;json
+⍝ Stands in for the user editing a package config file: fills in "name" and "group" when they are empty.\
+⍝ Runs as `#.∆EditStub`, so it must not refer to anything in `TestCases`; see `∆FixEditStub`.
+ json←ns⍎name
+ json←'("?\bname"?\s*:\s*)""' '("?\bgroup"?\s*:\s*)""'⎕R'\1"MyPackage"' '\1"test"'⊢json   ⍝ JSON5: keys may come without quotes
+ ⍎'ns.',name,'←json'
+ r←0

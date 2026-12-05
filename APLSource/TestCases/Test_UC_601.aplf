@@ -1,12 +1,11 @@
  r←Test_UC_601(stopFlag batchFlag);⎕TRAP;rc;msg;res
 ⍝ Exercise ]Tatin.PackageDependencies with defaults
+⍝ A stub stands in for the user who closes the edit window without making changes.
  ⎕TRAP←(999 'C' '. ⍝ Deliberate error')(0 'N')
  r←T._Failed
 
- :If batchFlag
-     →0,r←T._OK
- :EndIf
- ##.Client.CommTools.Pause'This test needs YOU in order to close an edit window without making changes'
+ #.⎕SHADOW'∆EditStub'
+ ∆FixEditStub'∆EditStub_NoChange'
 
  (rc msg res)←∆UCMD'PackageDependencies TestData/Boo-Project/packages_dev/aplteam-FilesAndDirs-5.7.1 -edit'
  →T.PassesIf(rc=0)∧0=≢msg

@@ -79,16 +79,18 @@ Tatin lists the home page, the package list, the deprecated list, the group list
 
 The `<title>` is the strongest single statement a page makes about itself. It is the heading of the entry in a list of search results, and the text in a browser tab.
 
-Every Tatin page has its own, made of what the page is about followed by `CONFIG:Title`. On tatin.dev, where that is `'Tatin'`, a package page is titled:
+Every Tatin page has its own, made of what the page is about followed by `CONFIG:Title`. On tatin.dev, where that is `'Tatin APL package registry'`, a package page is titled:
 
 ```
-aplteam-HttpCommand-5 - Tatin
+aplteam-HttpCommand-5 - Tatin APL package registry
 ```
+
+The home page has no subject of its own, so its title is `CONFIG:Title` alone. Keep that entry descriptive: Bing Webmaster Tools reports a title as short as `'Tatin'` as an error.
 
 
 ## A description per package
 
-A package page carries the `description` from the package's own configuration as a `<meta name="description">`.
+A package page carries the `description` from the package's own configuration as a `<meta name="description">`. The home page and the pages "Packages", "Groups", "Deprecated" and "Licenses" carry a fixed description of their own.
 
 Be clear about what this achieves. **It has no effect on ranking.** It is the paragraph shown underneath the heading of a result, so it bears on whether somebody clicks, not on whether they are offered the page at all. Search engines often write their own snippet instead, particularly when the description is short. That is not a failure: a snippet drawn from the page text is frequently a better answer to the question that was actually asked.
 

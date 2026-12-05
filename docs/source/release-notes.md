@@ -21,6 +21,8 @@ For a complete list of fixes, added features, etc. see [Tatin on GitHub](https:/
 * A server now serves the files in the new, optional folder `StaticFiles/`, a sibling of `Assets/`, as they are from the root of the site: `StaticFiles/BingSiteAuth.xml` is returned for `/BingSiteAuth.xml`, for example. Unlike `Assets/`, the folder does not come with a release, so an update leaves it alone. See [Static files](install-server.md#static-files).
 * XML files under `Assets/` are now served as `application/xml` instead of `text/html`.
 * New INI entry `CONFIG:GoogleSiteVerification`: when it is not empty, every page carries Google's verification meta tag with that token. Before, every Tatin server carried the token that verifies tatin.dev; a server that relies on the meta tag needs the entry now.
+* The home page and the pages "Packages", "Groups", "Deprecated" and "Licenses" now carry a `<meta name="description">`, as package pages already did. Bing Webmaster Tools reports a page without one as an error.
+* The INI template now sets `CONFIG:Title` to `'Tatin APL package registry'` instead of `'Tatin'`. The title ends every page's `<title>`, so it shows in browser tabs and search results, and Bing reports `'Tatin'` on its own as too short. An update does not touch an existing `server.ini`: change the entry there if you want the new title.
 * Bug fixes
   * IndexNow: the home page was never announced. Instead, every character of its URL was sent as a URL of its own.
   * IndexNow: when IndexNow could not be reached, the pages of that announcement were never announced. They are now announced at the next attempt.

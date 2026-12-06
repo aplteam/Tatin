@@ -1,15 +1,18 @@
- (success tempDir cacheFlag)←InstallPackage__(packageID url);zipFilename;isHTTP;path;msg;rc
+ (success tempDir cacheFlag errMsg)←InstallPackage__(packageID url);zipFilename;isHTTP;path;msg;rc;qdmx
 ⍝ Fetches a package and unzips it into a temp folder.
 ⍝ When caching is on, the temp folder is created within the top-level of the cache folder.
 ⍝ Otherwise a folder is created inside the temp directory of the given OS.
-⍝ `success` is 0 in case the server does not exist or does not respond etc but otherwise 1.
+⍝ `success` is 0 in case the package could not be fetched via HTTP (server does not host it, does not respond etc) but otherwise 1.
+⍝ `errMsg` is then the reason; it is empty when `success` is 1. Reporting it is up to the caller.
  success←1
+ errMsg←''
  :If isHTTP←Reg.IsHTTP url
      PrintToSession'  Fetching <',packageID,'>from ',url,'...'
      :Trap ((⊂,##.Client.DEBUG)∊,¨'on' 1)↓Reg.ErrorNo
          zipFilename←GetPackageViaHTTP url,packageID
      :Else
-         1 PrintToSession'    ',url,' does not host package <',packageID,'>'
+         qdmx←⎕DMX
+         errMsg←⊃{0=≢⍺:⍵ ⋄ ⍺}/qdmx.(Message EM)
          tempDir←''
          cacheFlag←success←0
          :Return

@@ -1,12 +1,15 @@
  {r}←{flag}PrintToSession msg
-⍝ Prints `msg` to the session if `flag` is 1. `flag` defaults to `∆VERBOSE`
-⍝ However, if a variable `∆PrintToSession` exists it overwrites `flag`.
+⍝ Prints `msg` to the session if `flag` is 1.
+⍝ When `flag` is not specified it defaults to `∆PrintToSession` if that variable exists, otherwise to `∆VERBOSE`.
+⍝ An explicitly specified `flag` always wins, so messages that must be seen (passed with a 1) are printed even in tests.
 ⍝ `∆PrintToSession` should only be used in test cases to prevent blurring output.
  r←⍬
- :If 0<⎕NC'∆PrintToSession'
-     flag←(,1)≡,∆PrintToSession
- :Else
-     flag←{0=⎕NC ⍵:∆VERBOSE ⋄ ⍎⍵}'flag'
+ :If 0=⎕NC'flag'
+     :If 0<⎕NC'∆PrintToSession'
+         flag←(,1)≡,∆PrintToSession
+     :Else
+         flag←∆VERBOSE
+     :EndIf
  :EndIf
  :If flag
      ⍞←↑,⊆msg ⋄ ⍞←⎕UCS 10

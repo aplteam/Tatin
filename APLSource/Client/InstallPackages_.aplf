@@ -1,5 +1,5 @@
  r←{noBetas}InstallPackages_(identifiers targetFolder);bool;principal;msg;path2cache;cacheFlag;identifier_;success;question;sep;qdmx
- ;buildList;level;requestedBy;packageID2;url;installFolder;tempDir;zipFilename;id;identifier;packageID;alias
+ ;buildList;level;requestedBy;packageID2;url;installFolder;tempDir;zipFilename;id;identifier;packageID;alias;errMsg
 ⍝ Install package `identifiers` in `targetFolder`.\\
 ⍝ `identifiers` must be a simple char vector holding the package IDs (possibly incomplete) for one or more packages.
 ⍝ Multiple packages must be separated by commas.
@@ -62,11 +62,11 @@
                  cacheFlag←0
              :Else
                  :Trap ((⊂,##.Client.DEBUG)∊,¨'on' 1)↓998
-                     (success tempDir cacheFlag)←InstallPackage__ packageID2 url
+                     (success tempDir cacheFlag errMsg)←InstallPackage__ packageID2 url
                      :If 0=success
                          sep←⎕UCS 10
-                         question←'*** Server:',sep,'   ',url,sep,'does not host the package',sep
-                         question,←'   ',packageID2,sep,'Skip? (No=quit whole operation) '
+                         question←'*** Could not fetch package',sep,'   ',packageID2,sep,'from server',sep,'   ',url,sep
+                         question,←'Reason:',sep,'   ',errMsg,sep,'Skip? (No=quit whole operation) '
                          :If YesOrNo question
                              ⎕TRAP←0 'S'
                              ∘∘∘  ⍝ Intentional

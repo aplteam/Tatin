@@ -1,0 +1,13 @@
+ r←Test_HTTP_008(stopFlag batchFlag);⎕TRAP;success;tempDir;cacheFlag;errMsg
+⍝ InstallPackage__ returns the reason when a package cannot be fetched via HTTP.
+⍝ It used to return only success=0, so LoadPackages returned 0 without saying why.
+ ⎕TRAP←(999 'C' '. ⍝ Deliberate error')(0 'N')
+ r←T._Failed
+
+ (success tempDir cacheFlag errMsg)←TC.InstallPackage__'aplteam-DoesNotExist-1.9.2'(∆LocalHostAndPort)
+ →T.PassesIf 0=success
+ →T.PassesIf 0=≢tempDir
+ →T.PassesIf'Could not find package'{⍺≡(≢⍺)↑⍵}errMsg
+
+ r←T._OK
+⍝Done

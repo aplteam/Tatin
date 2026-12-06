@@ -1,4 +1,4 @@
- r←targetFolder InstallPackage_(alias packageID);buildList;principal;packageID2;installFolder;msg;path2cache;url;bool;tempDir;cacheFlag;success;qdmx;cfg;packageID3;ind
+ r←targetFolder InstallPackage_(alias packageID);buildList;principal;packageID2;installFolder;msg;path2cache;url;bool;tempDir;cacheFlag;success;qdmx;cfg;packageID3;ind;errMsg
 ⍝ Fetches a package and unzips it into a temp folder.
 ⍝ When caching is on, the temp folder is created within the top-level of the cache folder.
 ⍝ Otherwise a folder is created inside the temp directory of the given OS.
@@ -29,14 +29,12 @@
              cacheFlag←0
          :Else
              :Trap ((⊂,##.Client.DEBUG)∊,¨'on' 1)↓Reg.ErrorNo
-                 (success tempDir cacheFlag)←InstallPackage__ packageID2 url
-                 :If 0=success
-                     :Return
-                 :EndIf
+                 (success tempDir cacheFlag errMsg)←InstallPackage__ packageID2 url
              :Else
                  qdmx←⎕DMX
                  qdmx.EM Assert 0
              :EndTrap
+             errMsg Assert success
          :EndIf
          packageID3←{⍵↑⍨¯1+⍵⍳'+'}{⍵.(group,'-',name,'-',version)}Reg.APLfromJSON⊃⎕NGET(tempDir,'/apl-package.json')
          ind←(RemoveAlias¨buildList[;2])⍳(⊂packageID3)

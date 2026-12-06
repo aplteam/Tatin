@@ -30,6 +30,7 @@ For a complete list of fixes, added features, etc. see [Tatin on GitHub](https:/
 * Bug fixes
   * IndexNow: the home page was never announced. Instead, every character of its URL was sent as a URL of its own.
   * IndexNow: when IndexNow could not be reached, the pages of that announcement were never announced. They are now announced at the next attempt.
+  * When a package could not be fetched via HTTP, `LoadPackages` and `InstallPackages` returned an empty result without saying why: `LoadPackages` returned 0. They now throw an error that carries the reason, for example `Server error on <URL> RC=<status code>`.
   * An error during the server's housekeeping made HandleError report it over and over, in an endless loop, instead of letting the server carry on.
 
 ## v0.129.0 ⋄ 2026-12-02

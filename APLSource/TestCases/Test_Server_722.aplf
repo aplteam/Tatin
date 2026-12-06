@@ -1,0 +1,58 @@
+ r←Test_Server_722(stopFlag batchFlag);⎕TRAP;ini;reports;folder;noOfRecords;toPath;interval;request;response;counter;max;flag;records;last
+⍝ A crash during housekeeping leaves a single "crash" notification behind, and the server and its housekeeping carry on.
+⍝ OnHouseKeeping's ⎕TRAP jumps to the label ∆CarryOn once HandleError has dealt with the crash. Should that jump
+⍝ fail, the VALUE ERROR goes to HandleError again, which signals again: an endless loop that writes a record
+⍝ whenever the storm count reaches a power of two.
+ ⎕TRAP←(999 'C' '. ⍝ Deliberate error')(0 'N')
+ r←T._Failed
+
+ ini←⎕NEW ##.IniFiles(,⊂∆TEMP_SERVER_FOLDER,'/../Server/server.ini')
+ reports←'<TEMP>'⎕R(739⌶0)⊣⊃ini.Get'TRAP:Folder'
+ reports,←(~(¯1↑reports)∊'/\')/'/'
+ interval←⊃ini.Get'CONFIG:HouseKeepingInterval'
+ folder←∆GetNotificationsFolder
+ toPath←⊃,/1 ⎕NPARTS ∆TEMP_SERVER_FOLDER,'/../Server/Maintenance/'
+
+ 'Create!'F.CheckPath reports
+ 1 ⎕NDELETE reports,'StormGuard.txt'           ⍝ Otherwise the storm guard might hold the crash files back
+ noOfRecords←≢∆ReadNotifications folder
+
+ request←TC.R.NewRequest 0
+ request.RequestTarget←'v1/crash-housekeeping'
+ response←TC.SendAndReceive(TC.ReplaceRegistryAlias'[localhost]')request
+ →T.GoToTidyUp response.StatusCode≢200
+
+ counter←flag←0
+ max←3×interval
+ :Repeat  ⍝ We must wait until the server performs housekeeping
+     ⎕DL 1
+     flag←noOfRecords<≢∆ReadNotifications folder
+ :Until flag∨max<counter←counter+1
+ →T.GoToTidyUp~flag
+ ⎕DL 2×interval                                 ⍝ Two more rounds of housekeeping: time enough for a loop to show
+
+ records←noOfRecords↓∆ReadNotifications folder
+ →T.GoToTidyUp 1≠≢records
+ last←⊃records
+ →T.GoToTidyUp'crash'≢last.type
+ →T.GoToTidyUp~∨/'OnHouseKeeping['⍷last.body
+ →T.GoToTidyUp~⎕NEXISTS⊃last.attachments
+
+ request←TC.R.NewRequest 0                      ⍝ The server still answers ...
+ request.RequestTarget←'v1/get-server-path'
+ response←TC.SendAndReceive(TC.ReplaceRegistryAlias'[localhost]')request
+ →T.GoToTidyUp response.StatusCode≢200
+
+ toPath ⎕NCOPY ∆TEMP_TEST_DATA,'/MaintenanceFiles/Crash.aplf'
+ counter←flag←0
+ :Repeat  ⍝ ... and its housekeeping still runs: it renames a crashing maintenance file
+     ⎕DL 1
+     flag←⎕NEXISTS toPath,'Crash.aplf.crashed'
+ :Until flag∨max<counter←counter+1
+ →T.GoToTidyUp~flag
+
+ r←T._OK
+
+∆TidyUp:
+ {}F.DeleteFile¨toPath∘,¨'Crash.aplf' 'Crash.aplf.crashed'
+⍝Done

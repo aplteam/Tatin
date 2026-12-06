@@ -27,6 +27,9 @@
          ∆SHUTDOWN←1
      :Case GetVersion_REST'crash'
          ∘∘∘                                ⍝ Deliberate crash for testing error trapping
+     :Case GetVersion_REST'crash-housekeeping'
+         response←request Respond 200
+         ∆CRASH_HOUSEKEEPING←1              ⍝ The next housekeeping crashes deliberately; see `OnHouseKeeping`
      :Case GetVersion_REST'off'
          :If A.IsDevelopment
              ∘∘∘                            ⍝ In runtime this would be ⎕OFF

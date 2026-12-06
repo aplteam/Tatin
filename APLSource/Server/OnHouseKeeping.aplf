@@ -8,6 +8,11 @@
  r←0
  TRAP←⎕TRAP
  ⎕TRAP←(⊂#.ErrorParms.signal'C' '→∆CarryOn'),⎕TRAP  ⍝ HandleError signals this when it is done.
+ :If 0<⎕NC'∆CRASH_HOUSEKEEPING'                    ⍝ Set by the test command "crash-housekeeping"
+ :AndIf ∆CRASH_HOUSEKEEPING
+     ∆CRASH_HOUSEKEEPING←0                          ⍝ Once only
+     ∘∘∘                                            ⍝ Deliberate crash for testing error trapping during housekeeping
+ :EndIf
  :If 1=∆SHUTDOWN
      ∆SHUTDOWN←¯1  ⍝ In case this function runs again before it comes to an end
      {}⎕NQ'#'GetQuitDQEvent
@@ -65,3 +70,4 @@
          ∆INDEXNOW_TID←PingIndexNow&G.RegistryPath  ⍝ Announcing changed pages to IndexNow in a thread of its own
      :EndIf
  :EndIf
+∆CarryOn:                                           ⍝ The ⎕TRAP above jumps here once HandleError has dealt with a crash

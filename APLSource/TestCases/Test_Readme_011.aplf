@@ -1,0 +1,20 @@
+ r←Test_Readme_011(stopFlag batchFlag);⎕TRAP;dir;mdFilename;ns
+⍝ StoreReadme keeps a README from the default branch when a retry cannot reach GitHub.
+ ⎕TRAP←(999 'C' '. ⍝ Deliberate error')(0 'N')
+ r←T._Failed
+
+ dir←∆GetTempDir''
+ ∆PutReadmeRecord dir'ok' 'branch' 1((⊃20 ⎕DT⊂⎕TS)-25×3600)
+ mdFilename←⊃TS.GetReadmeFilenames dir
+
+ TS.StoreReadme dir'error' '' '' ''
+ ns←TS.GetReadmeRecord dir
+ →T.GoToTidyUp ns.(status ref attempts)≢'ok' 'branch' 2
+ →T.GoToTidyUp~∨/'Markdown from branch'⍷⊃⎕NGET mdFilename
+ →T.GoToTidyUp'ok'≢⊃TS.ReadStoredReadme dir
+
+ r←T._OK
+
+∆TidyUp:
+ Assert 0=⊃F.RmDir dir
+⍝Done

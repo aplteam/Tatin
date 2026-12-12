@@ -4,24 +4,26 @@
 ⍝ first try. More than one go is worth having because a first failure is often temporary -
 ⍝ GitHub unreachable, or a release tag pushed some time after the package was published -
 ⍝ while a third failure a week later is not going to be cured by a fourth.
-⍝ 'ok' is final at once: a README is tied to a tag, and tags do not move. That holds for
-⍝ one taken from the default branch too, though for the opposite reason - the branch does
-⍝ move, and fetching it again would only carry the text further away from the release it is
-⍝ shown against. What was fetched is a snapshot, and it stands.
+⍝ Only a README fetched from the release's tag is final at once; see `IsReadmeFinal`.
+⍝ One fetched from the default branch follows the same schedule as a failure. It is what a
+⍝ package gets when its tag could not be found, and the tag may simply not have been there
+⍝ yet when the package was published: a tag created by GitHub's release form appears only
+⍝ once the release is published, and that may come after the package. Meanwhile the page
+⍝ keeps the README of the default branch; see `StoreReadme`.
+⍝ A record with no attempts counted is due at once. That is what `ResetReadmeRecord` writes,
+⍝ and also what records written before retries existed look like.
  schedule←24 168                                    ⍝ Hours after the FIRST attempt, one per retry
  r←1
  :If ⍬≢ns←GetReadmeRecord packagePath
-     :If 'ok'≡{0=ns.⎕NC ⍵:'' ⋄ ns⍎⍵}'status'
+     :If IsReadmeFinal ns
          r←0
      :Else
          attempts←{0=ns.⎕NC ⍵:0 ⋄ ns⍎⍵}'attempts'
          firstAttempt←{0=ns.⎕NC ⍵:0 ⋄ ns⍎⍵}'firstAttempt'
          ⍝ `attempts` counts the tries already made, so it indexes the wait before the next one.
-         ⍝ Out of range means there is no next one: either all three are done, or this record predates
-         ⍝ retries altogether, in which case its answer stands rather than being reopened.
-         :If (attempts<1)∨(attempts>≢schedule)∨0=firstAttempt
-             r←0
-         :Else
+         :If attempts>≢schedule
+             r←0                                    ⍝ All three are done
+         :ElseIf (attempts≥1)∧0≠firstAttempt
              wanted←firstAttempt+3600×attempts⊃schedule
              r←wanted≤⊃20 ⎕DT⊂⎕TS                   ⍝ Code 20 is seconds, so hours are addable
          :EndIf

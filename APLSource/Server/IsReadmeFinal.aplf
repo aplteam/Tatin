@@ -1,0 +1,12 @@
+ r←IsReadmeFinal record;status;ref
+⍝ Tells whether a README record, as `GetReadmeRecord` returns it, is final: whether the
+⍝ README was fetched from the release's own tag. A tag does not move, so fetching it again
+⍝ would bring the same text.
+⍝ A record written before the fallback to the default branch existed carries no `ref`. It
+⍝ counts as a tag, because tags were all there was to fetch from then.
+⍝ Anything else is not final: a failure, and a README fetched from the default branch, which
+⍝ stands in for the tag's until the tag can be found.
+ status←{0=record.⎕NC ⍵:'' ⋄ record⍎⍵}'status'
+ ref←{0=record.⎕NC ⍵:'' ⋄ record⍎⍵}'ref'
+ r←('ok'≡status)∧'branch'≢ref
+⍝Done

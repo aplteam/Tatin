@@ -1,0 +1,15 @@
+ ∆PutReadmeRecord(packagePath status ref attempts firstAttempt);ns;mdFilename;cfgFilename
+⍝ Writes a README record in the given state into `packagePath`, for testing the server's README functions.
+⍝ With the status 'ok' it writes Markdown as well: "Markdown from " followed by `ref`.
+ (mdFilename cfgFilename)←TS.GetReadmeFilenames packagePath
+ ns←⎕NS''
+ ns.status←status
+ ns.sourceUrl←('ok'≡status)/'https://github.com/aplteam/Foo/blob/',ref,'/README.md'
+ ns.ref←ref
+ ns.attempts←attempts
+ ns.firstAttempt←firstAttempt
+ ns.fetched←⊃60 ⎕DT⊂⎕TS
+ ((Reg.JSON ns)'UTF-8')⎕NPUT cfgFilename 1
+ :If 'ok'≡status
+     (('Markdown from ',ref)'UTF-8')⎕NPUT mdFilename 1
+ :EndIf

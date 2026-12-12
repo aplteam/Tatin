@@ -1,0 +1,26 @@
+ r←Test_Readme_041(stopFlag batchFlag);⎕TRAP;rumba;dir;pkg;path;cfgFilename
+⍝ FetchAndStoreReadme records no attempt when GitHub throttles, but does record one for a 5xx.
+ ⎕TRAP←(999 'C' '. ⍝ Deliberate error')(0 'N')
+ r←T._Failed
+
+ rumba←TS.R
+ dir←∆GetTempDir''
+ pkg←'aplteam-APLGit-0.24.5'
+ {}(dir,'/')⎕NCOPY ∆TEMP_REGISTRY_FOLDER,'/',pkg
+ path←dir,'/',pkg
+ cfgFilename←2⊃TS.GetReadmeFilenames path
+
+ TS.R←∆FakeRumba 429
+ →T.GoToTidyUp'throttled'≢TS.FetchAndStoreReadme path
+ →T.GoToTidyUp F.IsFile cfgFilename
+
+ TS.R←∆FakeRumba 503
+ →T.GoToTidyUp'error'≢TS.FetchAndStoreReadme path
+ →T.GoToTidyUp 1≠(TS.GetReadmeRecord path).attempts
+
+ r←T._OK
+
+∆TidyUp:
+ TS.R←rumba
+ Assert 0=⊃F.RmDir dir
+⍝Done

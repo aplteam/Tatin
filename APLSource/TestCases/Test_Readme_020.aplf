@@ -1,0 +1,27 @@
+ r←Test_Readme_020(stopFlag batchFlag);⎕TRAP;dir;now;folders;flags
+⍝ ResetReadmeRecord makes every README record due again unless it names a tag, and keeps the README shown meanwhile.
+⍝ Five packages: fetched from the tag, from the default branch, none, error (all three attempts used up), and no record at all.
+ ⎕TRAP←(999 'C' '. ⍝ Deliberate error')(0 'N')
+ r←T._Failed
+
+ dir←∆GetTempDir''
+ now←⊃20 ⎕DT⊂⎕TS
+ folders←(⊂dir,'/'),¨'tag' 'branch' 'none' 'error' 'norecord'
+ Assert∧/F.MkDir¨folders
+ ∆PutReadmeRecord(1⊃folders)'ok' 'tag' 1 now
+ ∆PutReadmeRecord(2⊃folders)'ok' 'branch' 3 now
+ ∆PutReadmeRecord(3⊃folders)'none' '' 3 now
+ ∆PutReadmeRecord(4⊃folders)'error' '' 3 now
+ 'Precondition: only "norecord" may be due'Assert 0 0 0 0 1≡TS.ReadmeIsDue¨folders
+
+ flags←TS.ResetReadmeRecord¨folders
+ →T.GoToTidyUp flags≢0 1 1 1 0
+ →T.GoToTidyUp 0 1 1 1 1≢TS.ReadmeIsDue¨folders
+ →T.GoToTidyUp'ok' 'branch'≢(TS.ReadStoredReadme 2⊃folders)[1 3]
+ →T.GoToTidyUp~∨/'Markdown from branch'⍷4⊃TS.ReadStoredReadme 2⊃folders
+
+ r←T._OK
+
+∆TidyUp:
+ Assert 0=⊃F.RmDir dir
+⍝Done

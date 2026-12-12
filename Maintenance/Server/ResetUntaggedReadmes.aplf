@@ -1,0 +1,9 @@
+ {data}←pkgID ResetUntaggedReadmes(data registryPath)
+⍝ Makes every README that was not fetched from its release's tag due again, and has the next housekeeping walk the Registry.
+⍝ 2026-12-12
+⍝ Before version 0.130.0 a README fetched straight after a publish often missed the release's tag, because the tag was not visible yet, and the README of the default branch was kept for good.
+⍝ Packages whose three attempts had all failed get three new ones.
+⍝ The package config is returned unchanged.
+ :If ##.ResetReadmeRecord registryPath,'/',pkgID
+     ##.DeleteReadmeSweepRecord registryPath
+ :EndIf

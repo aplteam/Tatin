@@ -2,11 +2,11 @@
 ⍝ Fetches a package's README from GitHub. Returns one of:
 ⍝ * ('ok' sourceUrl refKind markdown) - found; `refKind` is 'tag' or 'branch'
 ⍝ * ('none' '' '' '')                 - GitHub answered and there is no README to be had
-⍝ * ('error' '' '' '')                - GitHub could not be reached at all
-⍝ The last two matter because only a settled answer is recorded (see `FetchAndStoreReadme`):
-⍝ 'none' is a fact about the repository and stands, while 'error' says only that this
-⍝ attempt failed, and writing it down as 'none' would bake a network hiccup into the
-⍝ Registry for good.
+⍝ * ('error' '' '' '')                - GitHub could not be reached, or failed with a 5xx
+⍝ * ('throttled' '' '' '')            - GitHub refused with a 403 or a 429: too many requests
+⍝ Telling 'none' from the last two matters: 'none' is a fact about the repository and
+⍝ stands, while 'error' and 'throttled' say only that this attempt failed. Reporting either
+⍝ as 'none' would bake a network hiccup into the Registry for good.
 ⍝ The rows are walked in the order `GetReadmeUrls` returns them, so every spelling of the
 ⍝ release's own tag is tried before the default branch is considered at all: a package
 ⍝ whose repository carries the tag never ends up with the branch's README. `packageName` is
@@ -21,8 +21,14 @@
 ⍝ again instead; see `ReadmeIsDue`.
 ⍝ A 404 is a different matter and does move on: that is GitHub answering, and the next
 ⍝ spelling may well be the one that exists.
-⍝ A failed connection is not logged: it is recorded against the package as 'error' instead,
-⍝ where it belongs, and logging every timeout would bury the log during a GitHub outage.
+⍝ A 403, a 429 or a 5xx ends the walk like a failed connection. GitHub sends the first two
+⍝ when it throttles a client and a 5xx when it is in trouble itself, and none of them says
+⍝ anything about the repository: walking on would most likely meet the same answer for every
+⍝ row and end in 'none', a claim about the repository that this attempt has not earned.
+⍝ Throttling is returned as a status of its own because it is a fact about this server
+⍝ rather than about the package: every further request is likely to be refused as well.
+⍝ Neither a failed connection nor a refusal is logged here: the status says what happened,
+⍝ and logging every one would bury the log during a GitHub outage.
  (status sourceUrl refKind markdown)←'error' '' '' ''
  answered←0
  maxSize←262144                                     ⍝ 256 KB; anything larger is not a README
@@ -43,6 +49,13 @@
      :Else
          :Return                                    ⍝ Signalled: timed out, closed, or no route
      :EndTrap
+     :If resp.StatusCode∊403 429
+         status←'throttled'
+         :Return
+     :EndIf
+     :If 500≤resp.StatusCode
+         :Return                                    ⍝ GitHub is failing: 'error', try again later
+     :EndIf
      answered←1
      :If 200=resp.StatusCode
      :AndIf 0<≢resp.Content

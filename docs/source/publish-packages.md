@@ -73,7 +73,7 @@ Nothing needs to be added to `apl-package.json` for this. The registry fetches t
 
 *   The release is tagged. Both `v1.2.3` (the suggested format) and `1.2.3` are looked for, in that order.
 
-*   The file is called `README.md`, spelled exactly like that. The GitHub website treats `readme.md` and `README.md` as the same file, but the server that hands out the raw file does not.
+*   The file is called `README.md`, `README.MD`, `ReadMe.md` or `readme.md`. The GitHub website treats all spellings as the same file, but the server that hands out the raw file does not, so any other spelling is not found.
 
 The README is taken from the tag of that very release rather than from the default branch, so what a visitor reads belongs to the release it describes.
 
@@ -81,7 +81,7 @@ A package page covers one major version line, and shows the README of the newest
 
 !!! detail "Tag before you publish"
 
-    Fetching happens after the package has been accepted and stored, so publishing never waits for GitHub and never fails because of it. The attempt is repeated twice if it does not succeed: 24 hours later, and a week after the first attempt.
+    Fetching happens about ten minutes after the package has been accepted and stored, so publishing never waits for GitHub and never fails because of it. The attempt is repeated twice if it does not find the tag: 24 hours later, and a week after the first attempt.
 
     A tag pushed within a week of publishing is therefore picked up on its own. A tag pushed later than that is not, and the registry's owner has to ask for the README to be fetched again.
 

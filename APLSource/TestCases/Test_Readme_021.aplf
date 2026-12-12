@@ -1,0 +1,29 @@
+ r←Test_Readme_021(stopFlag batchFlag);⎕TRAP;dir;pkgs;folders;sweepFilename;filename;ref
+⍝ The maintenance job ResetUntaggedReadmes resets the README records not fetched from a tag and deletes the sweep record.
+⍝ The job is taken from "Maintenance/Server/" and run the way `Server.ExecuteMaintenanceCode` runs it.
+ ⎕TRAP←(999 'C' '. ⍝ Deliberate error')(0 'N')
+ r←T._Failed
+
+ dir←∆GetTempDir''
+ pkgs←'aplteam-APLGit-0.24.0' 'aplteam-APLGit-0.24.2'
+ {}(⊂dir,'/')⎕NCOPY¨(⊂∆TEMP_REGISTRY_FOLDER,'/'),¨pkgs
+ folders←(⊂dir,'/'),¨pkgs
+ ∆PutReadmeRecord(1⊃folders)'ok' 'branch' 3(⊃20 ⎕DT⊂⎕TS)
+ ∆PutReadmeRecord(2⊃folders)'ok' 'tag' 1(⊃20 ⎕DT⊂⎕TS)
+ TS.RecordReadmeSweep dir 0
+ sweepFilename←TS.GetReadmeSweepFilename dir
+ 'Precondition: there must be a sweep record'Assert F.IsFile sweepFilename
+
+ filename←##.CiderConfig.HOME,'/Maintenance/Server/ResetUntaggedReadmes.aplf'
+ ref←TS.⎕NS''
+ 'Could not fix the maintenance job'Assert' '=1↑0⍴ref.⎕FX⊃F.NGET filename 1
+ dir(ref.ResetUntaggedReadmes ##.Admin.LoopThrough)pkgs
+
+ →T.GoToTidyUp 1 0≢TS.ReadmeIsDue¨folders
+ →T.GoToTidyUp F.IsFile sweepFilename
+
+ r←T._OK
+
+∆TidyUp:
+ Assert 0=⊃F.RmDir dir
+⍝Done

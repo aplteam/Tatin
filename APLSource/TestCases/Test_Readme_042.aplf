@@ -1,0 +1,22 @@
+ r←Test_Readme_042(stopFlag batchFlag);⎕TRAP;rumba;dir;pkgs;fake;result
+⍝ BackfillReadmes stops at the first package GitHub throttles and records no attempt for it.
+ ⎕TRAP←(999 'C' '. ⍝ Deliberate error')(0 'N')
+ r←T._Failed
+
+ rumba←TS.R
+ dir←∆GetTempDir''
+ pkgs←'aplteam-APLGit-0.24.5' 'aplteam-Compare-5.0.0'
+ {}(⊂dir,'/')⎕NCOPY¨(⊂∆TEMP_REGISTRY_FOLDER,'/'),¨pkgs
+
+ TS.R←fake←∆FakeRumba 429
+ result←TS.BackfillReadmes dir
+ →T.GoToTidyUp result≢1 2⍴(1⊃pkgs)'throttled'
+ →T.GoToTidyUp 1≠fake.calls
+ →T.GoToTidyUp 1 1≢TS.ReadmeIsDue¨(⊂dir,'/'),¨pkgs     ⍝ Neither has used up an attempt
+
+ r←T._OK
+
+∆TidyUp:
+ TS.R←rumba
+ Assert 0=⊃F.RmDir dir
+⍝Done

@@ -1,0 +1,19 @@
+ r←Test_Readme_013(stopFlag batchFlag);⎕TRAP;dir;mdFilename;ns
+⍝ StoreReadme removes a README from the default branch when a retry finds no README at either ref.
+ ⎕TRAP←(999 'C' '. ⍝ Deliberate error')(0 'N')
+ r←T._Failed
+
+ dir←∆GetTempDir''
+ ∆PutReadmeRecord dir'ok' 'branch' 1((⊃20 ⎕DT⊂⎕TS)-25×3600)
+ mdFilename←⊃TS.GetReadmeFilenames dir
+
+ TS.StoreReadme dir'none' '' '' ''
+ ns←TS.GetReadmeRecord dir
+ →T.GoToTidyUp ns.(status ref attempts)≢'none' '' 2
+ →T.GoToTidyUp F.IsFile mdFilename
+
+ r←T._OK
+
+∆TidyUp:
+ Assert 0=⊃F.RmDir dir
+⍝Done

@@ -1,0 +1,21 @@
+ r←Test_Readme_012(stopFlag batchFlag);⎕TRAP;dir;mdFilename;ns;url
+⍝ StoreReadme replaces a README from the default branch with the tag's when a retry finds the tag, and that is final.
+ ⎕TRAP←(999 'C' '. ⍝ Deliberate error')(0 'N')
+ r←T._Failed
+
+ dir←∆GetTempDir''
+ ∆PutReadmeRecord dir'ok' 'branch' 1((⊃20 ⎕DT⊂⎕TS)-25×3600)
+ mdFilename←⊃TS.GetReadmeFilenames dir
+ url←'https://github.com/aplteam/Foo/blob/v1.0.0/README.md'
+
+ TS.StoreReadme dir'ok'url'tag' 'Markdown from the tag'
+ ns←TS.GetReadmeRecord dir
+ →T.GoToTidyUp ns.(status ref sourceUrl attempts)≢'ok' 'tag'url 2
+ →T.GoToTidyUp~∨/'Markdown from the tag'⍷⊃⎕NGET mdFilename
+ →T.GoToTidyUp TS.ReadmeIsDue dir
+
+ r←T._OK
+
+∆TidyUp:
+ Assert 0=⊃F.RmDir dir
+⍝Done

@@ -1,0 +1,12 @@
+ r←∆FakeRumba statusCodes
+⍝ Returns a stand-in for Rumba that answers every request with the next of `statusCodes`, the last one repeated.
+⍝ `r.calls` counts the requests; the content of every answer is a short README.
+ r←⎕NS''
+ r.(⎕IO ⎕ML)←1 1
+ r.statusCodes←,statusCodes
+ r.calls←0
+ {}r.⎕FX'r←ParseURI url' 'r←⎕NS''''' 'r.Resource←url'
+ {}r.⎕FX'r←NewClient url' 'r←⎕NS'''''
+ {}r.⎕FX'r←NewRequest resource' 'r←resource'
+ {}r.⎕FX'r←client SendAndReceive request;resp' 'calls+←1' 'resp←⎕NS''''' 'resp.StatusCode←statusCodes[calls⌊≢statusCodes]' 'resp.Content←''# Foo''' 'r←,⊂resp'
+⍝Done

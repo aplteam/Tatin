@@ -1,0 +1,23 @@
+ r←Test_Readme_003(stopFlag batchFlag);⎕TRAP;dir;cfgFilename
+⍝ ReadmeIsDue takes a record with no attempts counted as due at once, unless it names a tag.
+⍝ `ResetReadmeRecord` writes such records, and records written before retries existed have no `attempts` at all.
+ ⎕TRAP←(999 'C' '. ⍝ Deliberate error')(0 'N')
+ r←T._Failed
+
+ dir←∆GetTempDir''
+
+ ∆PutReadmeRecord dir'none' '' 0 0
+ →T.GoToTidyUp~TS.ReadmeIsDue dir
+
+ ∆PutReadmeRecord dir'ok' 'branch' 0 0
+ →T.GoToTidyUp~TS.ReadmeIsDue dir
+
+ cfgFilename←2⊃TS.GetReadmeFilenames dir
+ (⊂'{"status":"none","sourceUrl":""}')⎕NPUT cfgFilename 1
+ →T.GoToTidyUp~TS.ReadmeIsDue dir
+
+ r←T._OK
+
+∆TidyUp:
+ Assert 0=⊃F.RmDir dir
+⍝Done

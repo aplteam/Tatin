@@ -9,20 +9,33 @@
 ⍝                   retries are counted in hours from it and `fetched` cannot be added to
 ⍝ * `fetched`     : when this attempt was made, as yyyymmdd.hhmmss (⎕DT code 60), matching
 ⍝                   the package config's own "date", for whoever reads the file
-⍝ Every outcome is recorded, failures included: an attempt that leaves no trace would be
-⍝ chosen again immediately by `FetchPendingReadme`, and one unreachable repository would
-⍝ then stop every package behind it from ever being looked at.
-⍝ With anything but 'ok' any Markdown left from an earlier attempt is removed: a package
-⍝ must never show a README that the current attempt did not confirm.
+⍝ Every outcome is recorded, failures included: an attempt that leaves no trace is not
+⍝ counted, so the package would be fetched again on every walk over the Registry (see
+⍝ `ProcessReadmes`), however often it had failed.
+⍝ A README already stored stays when this attempt has nothing better: when it found the
+⍝ default branch again, or could not reach GitHub at all ('error'). Status, URL and ref stay
+⍝ with it, and only the attempt is counted. That is the case of a retry for a package whose
+⍝ README came from the default branch: as long as the tag cannot be found, the page keeps
+⍝ what it showed. The branch is not fetched again in its place, because it moves on, and the
+⍝ text fetched first is the one closest to the release.
+⍝ 'none' does remove it: GitHub answered, and there is nothing at either ref.
  (mdFilename cfgFilename)←GetReadmeFilenames packagePath
- :If 'ok'≡status
+ old←GetReadmeRecord packagePath
+ :If ⍬≢old
+ :AndIf 'ok'≡{0=old.⎕NC ⍵:'' ⋄ old⍎⍵}'status'
+ :AndIf F.IsFile mdFilename
+ :AndIf ('error'≡status)∨'branch'≡refKind
+     status←'ok'
+     sourceUrl←{0=old.⎕NC ⍵:'' ⋄ old⍎⍵}'sourceUrl'
+     refKind←{0=old.⎕NC ⍵:'' ⋄ old⍎⍵}'ref'
+ :ElseIf 'ok'≡status
      (markdown'UTF-8')⎕NPUT mdFilename 1
  :ElseIf F.IsFile mdFilename
      {}F.DeleteFile mdFilename
  :EndIf
  attempts←0
  firstAttempt←⊃20 ⎕DT⊂⎕TS
- :If ⍬≢old←GetReadmeRecord packagePath
+ :If ⍬≢old
      attempts←{0=old.⎕NC ⍵:0 ⋄ old⍎⍵}'attempts'
      :If 0≠⊃{0=old.⎕NC ⍵:0 ⋄ old⍎⍵}'firstAttempt'
          firstAttempt←{0=old.⎕NC ⍵:0 ⋄ old⍎⍵}'firstAttempt'

@@ -1,0 +1,24 @@
+ r←Test_Readme_010(stopFlag batchFlag);⎕TRAP;dir;firstAttempt;mdFilename;ns;oldUrl
+⍝ StoreReadme keeps a README from the default branch when a retry finds the default branch again.
+⍝ The Markdown, URL and ref stay; only the attempt is counted.
+ ⎕TRAP←(999 'C' '. ⍝ Deliberate error')(0 'N')
+ r←T._Failed
+
+ dir←∆GetTempDir''
+ firstAttempt←(⊃20 ⎕DT⊂⎕TS)-25×3600
+ ∆PutReadmeRecord dir'ok' 'branch' 1 firstAttempt
+ oldUrl←(TS.GetReadmeRecord dir).sourceUrl
+ mdFilename←⊃TS.GetReadmeFilenames dir
+
+ TS.StoreReadme dir'ok' 'https://github.com/aplteam/Foo/blob/HEAD/ReadMe.md' 'branch' 'Newer markdown'
+ ns←TS.GetReadmeRecord dir
+ →T.GoToTidyUp ns.(status ref sourceUrl attempts)≢'ok' 'branch'oldUrl 2
+ →T.GoToTidyUp 1<|firstAttempt-ns.firstAttempt          ⍝ Seconds, and JSON need not keep the fraction
+ →T.GoToTidyUp~∨/'Markdown from branch'⍷⊃⎕NGET mdFilename
+ →T.GoToTidyUp'ok'≢⊃TS.ReadStoredReadme dir
+
+ r←T._OK
+
+∆TidyUp:
+ Assert 0=⊃F.RmDir dir
+⍝Done

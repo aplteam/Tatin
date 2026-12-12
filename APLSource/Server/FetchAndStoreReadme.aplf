@@ -1,12 +1,14 @@
  status←FetchAndStoreReadme packagePath;cfg;projectUrl;version;packageName;sourceUrl;refKind;markdown;qdmx
 ⍝ Fetches the README for the package in `packagePath` and records the outcome; see
-⍝ `GetReadmeFilenames` for where it goes. Returns 'ok', 'none' or 'error'.
+⍝ `GetReadmeFilenames` for where it goes. Returns 'ok', 'none', 'error' or 'throttled'.
 ⍝ A package without a "project_url" - the field arrived after packages had been published -
 ⍝ yields 'none', which is the truth: there is nowhere to look.
 ⍝ Every outcome is recorded, 'error' included, so that the attempt is counted and the same
 ⍝ package is not picked again on the very next housekeeping run; `ReadmeIsDue` decides when
-⍝ it comes round again. Nothing is recorded only when the package config itself cannot be
-⍝ read, which says nothing about the README either way.
+⍝ it comes round again. Nothing is recorded in two cases:
+⍝ * the package config cannot be read, which says nothing about the README either way
+⍝ * GitHub throttled the request ('throttled'): that is about this server, not the package,
+⍝   so it must not use up one of the package's attempts
  status←'error'
 ⍝ Only the ways a config file can genuinely be unusable are trapped: 11 for JSON that will
 ⍝ not parse, 19 and 22 for no access and no file, and Tatin's own error number. A typo in
@@ -22,5 +24,7 @@
  version←{0=cfg.⎕NC ⍵:'' ⋄ cfg⍎⍵}'version'
  packageName←{0=cfg.⎕NC ⍵:'' ⋄ cfg⍎⍵}'name'
  (status sourceUrl refKind markdown)←FetchReadme projectUrl version packageName
- StoreReadme packagePath status sourceUrl refKind markdown
+ :If 'throttled'≢status
+     StoreReadme packagePath status sourceUrl refKind markdown
+ :EndIf
 ⍝Done

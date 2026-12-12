@@ -1,8 +1,11 @@
- ProcessReadmes registryPath;ids;id;path;indexStamp;pause;qdmx
+ ProcessReadmes registryPath;ids;id;path;indexStamp;pause;status;throttled;qdmx
 ⍝ Walks the Registry once and fetches every README that is due; see `ReadmeIsDue`.
 ⍝ This is what `OnHouseKeeping` starts as a thread, so it may run for a long time without
 ⍝ holding anything up: with a pause between fetches a Registry of a few thousand packages
 ⍝ takes the best part of an hour, and nothing waits for it.
+⍝ When GitHub throttles a request the walk stops there and is not recorded as complete:
+⍝ every further request would most likely be refused as well, and carrying on would only
+⍝ prolong the throttling. The package concerned has not used up an attempt.
 ⍝ The `:Trap 0` is deliberate and is the only one in this feature. Everything it calls traps
 ⍝ narrowly - a missing file, a corrupt record, a connection that failed - and lets anything
 ⍝ else through, so what arrives here is a fault in the code rather than a fact about the
@@ -16,6 +19,7 @@
 ⍝ That is on purpose. A bug here should be a nuisance until it is fixed.
  pause←1                                            ⍝ Seconds between fetches: a courtesy to GitHub
  id←'(none yet)'
+ throttled←0
  :Trap 0
      indexStamp←GetIndexStamp registryPath          ⍝ Read before the walk, recorded after it
      :For id :In ids←GetNewestPerMajor registryPath
@@ -24,11 +28,17 @@
          :EndIf
          path←registryPath,'/',id
          :If ReadmeIsDue path
-             {}FetchAndStoreReadme path
+             status←FetchAndStoreReadme path
+             :If 'throttled'≡status
+                 throttled←1
+                 P.AppLog'GitHub throttles README requests; the walk stopped at "',id,'"'
+                 :Leave
+             :EndIf
              ⎕DL pause
          :EndIf
      :EndFor
      :If ∆SHUTDOWN=0
+     :AndIf ~throttled
          RecordReadmeSweep registryPath indexStamp  ⍝ Only a walk that ran to the end counts
      :EndIf
  :Else

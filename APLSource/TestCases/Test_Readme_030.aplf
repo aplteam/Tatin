@@ -1,0 +1,18 @@
+ r←Test_Readme_030(stopFlag batchFlag);⎕TRAP;dir;indexFilename
+⍝ ReadmesAreDue does not walk the Registry within ten minutes of a publish, even when it was never walked before.
+⍝ A publish writes the index file, so a fresh index file stands for a publish that has just happened.
+ ⎕TRAP←(999 'C' '. ⍝ Deliberate error')(0 'N')
+ r←T._Failed
+
+ dir←∆GetTempDir''
+ 'Precondition: without a sweep record and an index file a walk is due'Assert TS.ReadmesAreDue dir
+
+ indexFilename←dir,'/',Reg.Index.GetIndexFilename
+ (⊂'')⎕NPUT indexFilename
+ →T.GoToTidyUp TS.ReadmesAreDue dir
+
+ r←T._OK
+
+∆TidyUp:
+ Assert 0=⊃F.RmDir dir
+⍝Done

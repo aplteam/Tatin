@@ -1,0 +1,29 @@
+ r←Test_Readme_002(stopFlag batchFlag);⎕TRAP;dir;now;hour
+⍝ ReadmeIsDue lets a README fetched from the default branch come round again 24 hours and one week after the first attempt.
+ ⎕TRAP←(999 'C' '. ⍝ Deliberate error')(0 'N')
+ r←T._Failed
+
+ dir←∆GetTempDir''
+ now←⊃20 ⎕DT⊂⎕TS
+ hour←3600
+
+ ∆PutReadmeRecord dir'ok' 'branch' 1 now
+ →T.GoToTidyUp TS.ReadmeIsDue dir
+
+ ∆PutReadmeRecord dir'ok' 'branch' 1(now-25×hour)
+ →T.GoToTidyUp~TS.ReadmeIsDue dir
+
+ ∆PutReadmeRecord dir'ok' 'branch' 2(now-25×hour)
+ →T.GoToTidyUp TS.ReadmeIsDue dir
+
+ ∆PutReadmeRecord dir'ok' 'branch' 2(now-169×hour)
+ →T.GoToTidyUp~TS.ReadmeIsDue dir
+
+ ∆PutReadmeRecord dir'ok' 'branch' 3(now-1000×hour)
+ →T.GoToTidyUp TS.ReadmeIsDue dir
+
+ r←T._OK
+
+∆TidyUp:
+ Assert 0=⊃F.RmDir dir
+⍝Done

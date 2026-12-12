@@ -1,0 +1,34 @@
+ r←Test_Readme_040(stopFlag batchFlag);⎕TRAP;rumba;fake;args;result
+⍝ FetchReadme returns 'throttled' for a 403 or a 429 and 'error' for a 5xx, and stops at either.
+⍝ Rumba is replaced by a stand-in, so nothing is sent to GitHub.
+ ⎕TRAP←(999 'C' '. ⍝ Deliberate error')(0 'N')
+ r←T._Failed
+
+ rumba←TS.R
+ args←'https://github.com/aplteam/Foo' '1.0.0' 'Foo'
+
+ TS.R←fake←∆FakeRumba 404 404 429
+ result←TS.FetchReadme args
+ →T.GoToTidyUp('throttled'≢⊃result)∨3≠fake.calls      ⍝ Stops at the 429
+
+ TS.R←fake←∆FakeRumba 503
+ result←TS.FetchReadme args
+ →T.GoToTidyUp('error'≢⊃result)∨1≠fake.calls
+
+ TS.R←fake←∆FakeRumba 403
+ result←TS.FetchReadme args
+ →T.GoToTidyUp('throttled'≢⊃result)∨1≠fake.calls
+
+ TS.R←fake←∆FakeRumba 404
+ result←TS.FetchReadme args
+ →T.GoToTidyUp('none'≢⊃result)∨12≠fake.calls          ⍝ 8 tag URLs and 4 branch URLs, all answered
+
+ TS.R←fake←∆FakeRumba(8⍴404),200
+ result←TS.FetchReadme args
+ →T.GoToTidyUp('ok' 'branch'≢result[1 3])∨9≠fake.calls
+
+ r←T._OK
+
+∆TidyUp:
+ TS.R←rumba
+⍝Done

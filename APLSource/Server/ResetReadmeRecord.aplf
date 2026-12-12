@@ -1,0 +1,21 @@
+ r←ResetReadmeRecord packagePath;ns;cfgFilename
+⍝ Makes the README of the package in `packagePath` due again, unless it was fetched from the
+⍝ release's tag (see `IsReadmeFinal`). Returns 1 when it did, otherwise 0.
+⍝ The three attempts start afresh, so this reaches packages whose attempts were all used up
+⍝ as well.
+⍝ The record is rewritten rather than deleted, because `ReadStoredReadme` goes by the record:
+⍝ without one the package page would show no README until the next fetch. Status, URL and
+⍝ ref stay as they are. Only `attempts` and `firstAttempt` are set to 0, which `ReadmeIsDue`
+⍝ takes as due at once.
+⍝ A package without a record is left alone: it is due already.
+⍝ This does not start a walk over the Registry; see `ReadmesAreDue` and
+⍝ `DeleteReadmeSweepRecord`.
+ r←0
+ :If ⍬≢ns←GetReadmeRecord packagePath
+ :AndIf ~IsReadmeFinal ns
+     ns.attempts←0
+     ns.firstAttempt←0
+     cfgFilename←2⊃GetReadmeFilenames packagePath
+     ((Reg.JSON ns)'UTF-8')⎕NPUT cfgFilename 1
+     r←1
+ :EndIf

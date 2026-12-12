@@ -16,7 +16,7 @@ For a complete list of fixes, added features, etc. see [Tatin on GitHub](https:/
  
 ---
 
-## v0.130.0 ⋄ 2026-12-05
+## v0.130.0 ⋄ 2026-12-12
 
 * A server now serves the files in the new, optional folder `StaticFiles/`, a sibling of `Assets/`, as they are from the root of the site: `StaticFiles/BingSiteAuth.xml` is returned for `/BingSiteAuth.xml`, for example. Unlike `Assets/`, the folder does not come with a release, so an update leaves it alone. See [Static files](install-server.md#static-files).
 * XML files under `Assets/` are now served as `application/xml` instead of `text/html`.
@@ -28,7 +28,11 @@ For a complete list of fixes, added features, etc. see [Tatin on GitHub](https:/
 * The package page of an older major version starts with a band that names the latest major version and links to it.
 * When a package has more than one major version, its package pages list all of them in the side column.
 * The package page of an older major version no longer shows a README fetched from the project's default branch. That README describes the project as it is today, which is a newer major version. A README fetched from the release's own tag is shown as before.
+* A README fetched from the project's default branch, because the release's tag could not be found, now stands in only until the tag turns up: the tag is looked for again 24 hours and one week after the first attempt, as after a failure. Meanwhile the page keeps showing the README of the default branch. Before, that README was kept for good, although the tag is often missing only because the release was published after the package.
+* The server now waits ten minutes after a package has been published before it fetches READMEs. Right after a release its tag is often not visible on GitHub yet.
+* The new maintenance file `ResetUntaggedReadmes.aplf` makes every README that was not fetched from its release's tag due again, and so gives packages whose three attempts had all failed three new ones. It comes with the server in `Maintenance/`; copy it into the Maintenance folder of your server as described in [Maintenance folder](maintenance.md#maintenance-folder).
 * Bug fixes
+  * README: when GitHub refused a request because of too many requests (403 or 429) or failed with a server error (5xx), the package was recorded as having no README. A server error now counts as a failed attempt, and the package is tried again later. When GitHub refuses a request because there were too many, the server stops fetching READMEs until the next housekeeping run, and the package keeps all its attempts.
   * IndexNow: the home page was never announced. Instead, every character of its URL was sent as a URL of its own.
   * IndexNow: when IndexNow could not be reached, the pages of that announcement were never announced. They are now announced at the next attempt.
   * When a package could not be fetched via HTTP, `LoadPackages` and `InstallPackages` returned an empty result without saying why: `LoadPackages` returned 0. They now throw an error that carries the reason, for example `Server error on <URL> RC=<status code>`.
@@ -197,5 +201,6 @@ This is a server-only release, the client has not changed.
   Note also that every page carries a title of its own now. Until this version all pages of a Registry shared one and the same title, which left anybody looking at a column of identical search results with no way of telling them apart.
 
 * URLs pointing to a help page that does not exist anymore are now correctly answered by a 301 (Redirect),
+
 
 

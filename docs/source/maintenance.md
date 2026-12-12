@@ -77,11 +77,17 @@ Three files hold the result, and all three belong to the server rather than to a
 
 `apl-package.json` is never touched, and none of these files is part of a package: the ZIP a client downloads is built when the package is published and takes no notice of its neighbours.
 
-The server looks for READMEs when something has been published, and once a day in any case. A package that could not be fetched is tried three times altogether: at once, 24 hours later and a week after the first attempt.
+The server looks for READMEs ten minutes after something has been published, and once a day in any case. The ten minutes give GitHub time to make the tag of a fresh release visible.
+
+A package whose README could not be fetched from the release's tag is tried three times altogether: at first, 24 hours later and a week after the first attempt. That includes a package that got the README of the project's default branch instead: its page shows that README until the tag turns up.
+
+When GitHub refuses a request because there were too many (403 or 429), the server stops fetching READMEs and starts again with the next housekeeping run. That attempt does not count against the package. Each time this happens, a line saying where the walk stopped goes into the application log.
 
 ### Fetching a README again
 
-Deleting a package's `apl-readme.json` marks that package as one to look at again.
+Deleting a package's `apl-readme.json` marks that package as one to look at again. Until then its page shows no README.
+
+The maintenance file `ResetUntaggedReadmes.aplf` that comes with the server makes every README that was not fetched from its release's tag due again, without deleting anything, and has the next housekeeping walk the Registry. Packages whose three attempts were all used up get three new ones. To run it, copy it into the Maintenance Folder.
 
 !!! danger "Deleting records does not start anything by itself"
 
@@ -100,6 +106,8 @@ The same call is what to run on a registry that already holds hundreds of packag
 ```apl
 1 #.Tatin.Server.BackfillReadmes #.Tatin.Server.G.RegistryPath
 ```
+
+When GitHub throttles a request, `BackfillReadmes` stops there, and the throttled package is the last row of its result. Running it again later carries on where it stopped, because packages already fetched are skipped.
 
 
 ## Update the server

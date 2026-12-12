@@ -101,7 +101,7 @@ This is the substantial one. It carries the package's README, fetched from GitHu
 
 A package page covers one major version line, and shows the README of the newest release in that line. It is fetched from that release's own tag rather than from the default branch, so the documentation belongs to the release it describes. [Maintenance](maintenance.md) covers the files this creates and how to force a re-fetch.
 
-When the repository has no tag for that release, the README is fetched from the default branch instead, and the page says so. That happens only when the repository is named after the package: otherwise the README might belong to a different project. The default branch shows the project as it is today, which on the page of an older major version line is a newer major version. Such a page therefore shows no README from the default branch at all. Tagging every release avoids the gap.
+When the repository has no tag for that release, the README is fetched from the default branch instead, and the page says so. The tag is looked for again a day and a week later, and its README replaces that of the default branch once it is found. That happens only when the repository is named after the package: otherwise the README might belong to a different project. The default branch shows the project as it is today, which on the page of an older major version line is a newer major version. Such a page therefore shows no README from the default branch at all. Tagging every release avoids the gap.
 
 
 ## noindex on older major versions

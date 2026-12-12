@@ -1,4 +1,4 @@
- r←ReadmesAreDue registryPath;ns;filename;lastSweep;indexStamp;qdmx
+ r←ReadmesAreDue registryPath;ns;filename;lastSweep;sweptStamp;indexStamp;now;holdOff;qdmx
 ⍝ Tells whether it is worth walking the Registry looking for READMEs to fetch.
 ⍝ Two things make it worth doing, and nothing else does:
 ⍝ * something has been published since the last walk, so there is a new package to look at
@@ -6,25 +6,39 @@
 ⍝ Anything else and this returns 0 having done a single stat, whatever the size of the
 ⍝ Registry. The walk itself is expensive - a config and a record read per package - so it
 ⍝ must not happen on every housekeeping call.
+⍝ Either way, nothing is walked within `holdOff` seconds of a publish. Right after a release
+⍝ its tag may not be visible on raw.githubusercontent.com yet: a tag created by GitHub's
+⍝ release form appears only once the release is published, and the CDN caches a 404 for five
+⍝ minutes. A fetch then misses the tag and falls back to the default branch. Every publish
+⍝ writes the index file, so once its timestamp is `holdOff` seconds old, so is every package
+⍝ published so far. That needs no record of its own, and a walk waiting for a package to come
+⍝ of age is not mistaken for a complete one.
 ⍝ Note what this means for anybody clearing README records by hand: deleting them does not
 ⍝ start a walk, because nothing here looks at them. Delete the sweep record as well, or run
 ⍝ `BackfillReadmes`, which does not consult this function at all.
 ⍝ The record holds `indexStamp` (the index file's timestamp as at the last completed walk)
 ⍝ and `lastSweep` (when that walk finished), both in seconds. No record means never walked.
+ holdOff←600                                        ⍝ Seconds: twice the time the CDN caches a 404
+ now←⊃20 ⎕DT⊂⎕TS
+ indexStamp←GetIndexStamp registryPath
+ :If now<indexStamp+holdOff
+     r←0
+     :Return
+ :EndIf
  r←1
  filename←GetReadmeSweepFilename registryPath
  :If F.IsFile filename
      :Trap 11 19 22
          ns←⎕JSON⍠('Dialect' 'JSON5')⊣⊃F.NGET filename
          lastSweep←{0=ns.⎕NC ⍵:0 ⋄ ns⍎⍵}'lastSweep'
-         indexStamp←{0=ns.⎕NC ⍵:0 ⋄ ns⍎⍵}'indexStamp'
+         sweptStamp←{0=ns.⎕NC ⍵:0 ⋄ ns⍎⍵}'indexStamp'
      :Else
          qdmx←⎕DMX
          LogError'Unreadable README sweep record "',filename,'": ',qdmx.EM,'; RC=',⍕qdmx.EN
          :Return                                    ⍝ Walk anyway; the record gets rewritten
      :EndTrap
-     :If indexStamp=GetIndexStamp registryPath
-     :AndIf (⊃20 ⎕DT⊂⎕TS)<lastSweep+24×3600
+     :If sweptStamp=indexStamp
+     :AndIf now<lastSweep+24×3600
          r←0
      :EndIf
  :EndIf

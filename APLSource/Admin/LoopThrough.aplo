@@ -1,11 +1,20 @@
- r←{registryPath}(fns LoopThrough)pkgFolderList;filename;F;i;pattern;offset;length;buff;Z;myZip;folder;pkgFolder;json;Reg;data;zipFilename
+ {r}←{registryPath}(fns LoopThrough)pkgFolderList;filename;F;i;pattern;offset;length;buff;Z;myZip;folder;pkgFolder;json;Reg;data;zipFilename;before
 ⍝ Takes a list with all or some package folders and then executes the following steps for all of them:
 ⍝  1. Read the package config filename
 ⍝  2. Feed it to `fns`
-⍝  3. Write the result back to the filename
+⍝  3. Write the result back to the filename, but only when `fns` has changed it
 ⍝  4. Add the changed filename to the package's ZIP filename
 ⍝ Can be useful to enforce certain changes, introduce a new property or polish tags.
 ⍝ In that case depretaed packages are included.
+⍝ Returns the package folders whose config was changed and written back, shy.
+⍝ A package `fns` leaves alone is not touched at all: neither its config nor its ZIP is
+⍝ rewritten, so a job that changes a handful of packages, or none, does not rewrite the
+⍝ whole Registry. "Changed" means that the JSON produced from the data differs, compared
+⍝ before and after `fns`. The text read from the file is not compared, because `Reg.JSON`
+⍝ need not format it the same way, and that alone would count as a change.
+⍝ The text is taken before `fns` is called because `fns` may change the namespace in place
+⍝ and return the same reference.
+ r←''
  F←##.FilesAndDirs
  Z←##.ZipArchive
  Reg←##.Registry
@@ -16,11 +25,14 @@
      filename←folder,'/apl-package.json'
      json←⊃F.NGET filename
      data←⎕JSON⍠('Dialect' 'JSON5')⊢json
+     before←Reg.JSON data
      data←pkgFolder fns data registryPath
      json←Reg.JSON data
-     json Reg.SaveJSON filename 1
-     zipFilename←folder,'/',pkgFolder,'.zip'
-     myZip←⎕NEW Z(,⊂zipFilename)
-     folder myZip.Add'/apl-package.json'
+     :If before≢json
+         json Reg.SaveJSON filename 1
+         zipFilename←folder,'/',pkgFolder,'.zip'
+         myZip←⎕NEW Z(,⊂zipFilename)
+         folder myZip.Add'/apl-package.json'
+         r,←⊂pkgFolder
+     :EndIf
  :EndFor
-⍝Done

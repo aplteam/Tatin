@@ -1,0 +1,26 @@
+ r←Test_Misc_313(stopFlag batchFlag);⎕TRAP;dir;pkgs;folder;untouched;stamps;changed;data
+⍝ Admin.LoopThroughRegistry_AplPackageJson rewrites config and ZIP only of the packages whose config was changed.
+⍝ `∆PolishJob_ChangeOne` changes the description of one of two packages, in place.
+ ⎕TRAP←(999 'C' '. ⍝ Deliberate error')(0 'N')
+ r←T._Failed
+
+ dir←∆GetTempDir''
+ pkgs←'aplteam-APLGit-0.24.0' 'aplteam-APLGit-0.24.2'
+ {}(⊂dir,'/')⎕NCOPY¨(⊂∆TEMP_REGISTRY_FOLDER,'/'),¨pkgs
+ folder←dir,'/aplteam-APLGit-0.24.0/'
+ untouched←(folder,'apl-package.json')(folder,'aplteam-APLGit-0.24.0.zip')
+ stamps←3 ⎕NINFO¨untouched
+
+ changed←(∆PolishJob_ChangeOne ##.Admin.LoopThroughRegistry_AplPackageJson)dir
+ →T.GoToTidyUp 1≠≢changed
+ →T.GoToTidyUp~∨/'aplteam-APLGit-0.24.2'⍷⊃changed
+ →T.GoToTidyUp stamps≢3 ⎕NINFO¨untouched
+
+ data←∆JSON⊃F.NGET dir,'/aplteam-APLGit-0.24.2/apl-package.json'
+ →T.GoToTidyUp data.description≢'Changed by a polishing job'
+
+ r←T._OK
+
+∆TidyUp:
+ Assert 0=⊃F.RmDir dir
+⍝Done

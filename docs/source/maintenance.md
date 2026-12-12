@@ -47,6 +47,8 @@ Once executed, a file is renamed by adding an extension `.executed`,
 so it is not run again.
 That also documents what jobs were executed, and when.
 
+A job that leaves the configuration of a package as it is does not touch that package: its configuration file and its ZIP file are rewritten only when the job has changed the configuration.
+
 For example, a file `RemoveDyalogFromTags.aplf` gets loaded into an unnamed namespace and called with
 
 * the package ID as the left argument

@@ -1,13 +1,20 @@
- r←{recursive}(fns LoopThroughRegistry_AplPackageJson)path;list;F;i;pattern;offset;length;buff;Z;myZip;folder;packages;package;filename;ns;zipFilename;A;paths;path_
+ {r}←{recursive}(fns LoopThroughRegistry_AplPackageJson)path;list;F;i;pattern;offset;length;buff;Z;myZip;folder;packages;package;filename;ns;zipFilename;A;paths;path_;before;json
 ⍝ Takes a path to a local Registry. Processes all directories found in that folder and ...
 ⍝ * Reads the file apl-package.json, convert the JSON5 to APL data and feeds it to `fns`
-⍝ * Replaces the file apl-package.json in that folder with the result of `fns`
+⍝ * Replaces the file apl-package.json in that folder with the result of `fns`, but only when `fns` has changed it
 ⍝ * Replaces apl-package.json inside the package zip file in that folder\\
 ⍝ In other words, it's designed to polish all apl-package.json files in a Registry, zipped and unzipped
 ⍝ If it's not a Registry but a folder that keeps packages, and on several levels, pass a 1 as ⍺:
 ⍝ that makes sure that all folders are scanned recursively for pakage config files.
+⍝ Returns the names of the config files that were changed and written back, shy.
+⍝ A package `fns` leaves alone is not touched at all: neither its config nor its ZIP is
+⍝ rewritten. "Changed" means that the JSON produced from the data differs, compared before
+⍝ and after `fns`. The text read from the file is not compared, because `Registry.JSON`
+⍝ need not format it the same way, and that alone would count as a change.
+⍝ The text is taken before `fns` is called because `fns` may change the namespace in place
+⍝ and return the same reference.
  F←##.FilesAndDirs ⋄ Z←##.ZipArchive ⋄ A←##.APLTreeUtils2
- r←0 0⍴⍬
+ r←''
  recursive←{0<⎕NC ⍵:⍎⍵ ⋄ 0}'recursive'
  packages←F.ListDirs path
  :For i :In ⍳≢packages
@@ -18,21 +25,26 @@
          :Continue
      :EndIf
      ns←##.Registry.JSON⊃F.NGET filename
+     before←##.Registry.JSON ns
      ns←filename fns ns
-     (⊂##.Registry.JSON ns)F.NPUT filename 1
-     zipFilename←{⍵,'/',(2⊃A.SplitPath ⍵),'.zip'}package
-     :If F.IsFile zipFilename
-         myZip←⎕NEW Z(,⊂zipFilename)
-         folder←⊃⎕NPARTS filename
-         folder myZip.Add'/apl-package.json'
-         myZip.Dispose
+     json←##.Registry.JSON ns
+     :If before≢json
+         (⊂json)F.NPUT filename 1
+         zipFilename←{⍵,'/',(2⊃A.SplitPath ⍵),'.zip'}package
+         :If F.IsFile zipFilename
+             myZip←⎕NEW Z(,⊂zipFilename)
+             folder←⊃⎕NPARTS filename
+             folder myZip.Add'/apl-package.json'
+             myZip.Dispose
+         :EndIf
+         ⍞←'Solved: ',(⊃,/1↓⎕NPARTS filename),⎕UCS 13
+         r,←⊂filename
      :EndIf
-     ⍞←'Solved: ',(⊃,/1↓⎕NPARTS filename),⎕UCS 13
  :EndFor
  :If recursive
      paths←F.ListDirs path,'/'
      :For path_ :In paths
-         1(fns LoopThroughRegistry_AplPackageJson)path_
+         r,←1(fns LoopThroughRegistry_AplPackageJson)path_
      :EndFor
  :EndIf
 ⍝Done

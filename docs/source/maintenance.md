@@ -31,6 +31,8 @@ Create and run maintenance jobs to correct problems in the package config files.
 The [Maintenance Folder](glossary.md) holds maintenance jobs in the form of APL function files (APLFs).
 The downloaded server includes some examples.
 
+The server looks for jobs in the folder that `[CONFIG]MaintenancePath` in its INI file names, normally the `Maintenance/` folder of the server installation. The entry is empty in the INI file that comes with the server, and while it is empty no job is ever run.
+
 The purpose is to change packages managed by a Tatin server.
 
 !!! detail inline end ""

@@ -67,7 +67,7 @@ DeletePackages | Deleting packages is: 0 – not allowed; 1 – allowed; 2 – a
 GoogleSiteVerification | The token Google Search Console offers for verifying the site with a meta tag. Unless empty, every page carries `<meta name="google-site-verification" content="…">` with it. See [Search engines](search-engines.md#site-verification).
 NoIndexing | Flag: whether every page tells search engines not to index it.<br><br>Switch this on for a test or a staging Registry: it stops those pages competing with the real one in search results. Note that `robots.txt` alone cannot achieve this, because a page that is never crawled is never seen to say so.
 Registry | Path to the registry.
-ReloadWS | Flag: whether Tatin frequently checks for and reloads new versions of workspace `Server.dws`, meaning it will effectively restart itself.<br><br>Not recommended in production, but can be helpful in development.
+ReloadWS | Flag: whether Tatin frequently checks for and reloads new versions of workspace `Server.dws`, meaning it will effectively restart itself.
 Secure | Flag: whether certificates are used (HTTPS) or not (HTTP).
 Sitemap | Flag: whether `/sitemap.xml` is served and `robots.txt` points at it.<br><br>If the entry is missing or 0 then a request for `/sitemap.xml` gets a 404.
 Title | Browser window or tab title for HTML pages.
@@ -104,7 +104,7 @@ to announce downtime due to maintenance.
 
 -----|----------------------------------------------------
 Text | Unless empty, inject as `<div><p>{text}</p></div>`
-CSS  | Unless empty, inject into the Text `<div>` as `style="{css}"`
+CSS  | Deprecated: the page design styles the message. Unless empty, it is still injected into the Text `<div>` as `style="{css}"`
 
 
 ### `NOTIFICATIONS`

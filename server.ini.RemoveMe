@@ -1,4 +1,4 @@
-; Configuration details are discussed in the document InstallingTheTatinServer.html
+; Configuration details are discussed in the Tatin documentation, "Install a registry server": https://aplteam.github.io/Tatin/install-server/
 
 ; Notes:
 ; * You may use "<INIFILE>" in any path in order to refer to the folder this INI file lives in.
@@ -8,7 +8,7 @@ home                = '<INIFILE>/'          ; This is a variable local to this I
 
 [CONFIG]
 AppName             = 'PlodderForTatin'
-DisplayRequests     = 0                     ; 1 makes Rumba display every request in a ⎕ED windows. For debugging only of course.
+DisplayRequests     = 0                     ; 1 makes Rumba display every request in a ⎕ED window. For debugging only of course.
 LogHTTPToSession    = 0                     ; Naturally only useful in development
 MaxNoOfThreads      = 64
 Port                = 0                     ; 0 becomes 443 in case of "Secure=1" and 80 otherwise; other values survive.
@@ -21,10 +21,10 @@ TestFlag            = 0                     ; If 1 a couple of commands are avai
 ReloadWS            = 1                     ; Reload the server WS in case a better version is detected on disk
 HTDOCS              = '{home}'              ; Defines where the static files live (CSS, IMGs...)
 DeletePackages      = 0                     ; 0=not allowed; 1=allowed; 2=only beta versions (major=0);
-MinimumTatinVersion = '0.84'                ; Minimum version of Tatin required on the client side (major or major.minor)
+MinimumTatinVersion = '0.129.0'             ; Minimum version of Tatin required on the client side (major, major.minor or major.minor.patch)
 SpecialCommands     = 0                     ; Active only ever for a test server, never in production
 GroupHomePages      = 0                     ; 1=Allow owners to save a group home page
-MaintenancePath     = ''                    ; Code to be loaded from in order to execute it once and then rename the file
+MaintenancePath     = ''                    ; Folder for maintenance jobs (.aplf files), run once each at housekeeping and then renamed; empty=jobs are never run
 EmailAddress        = 'some@email.com'      ; The email address listed in the footer etc (NOT what's used for sending crash reports!)
 Subject				= 'Regarding https://your.server'   ; Used in the subject line of ordinary email (NOT crash reports!)
 EnforceEmailAddress = 1         	     ; 1=an email address must be defined (home page) for publishing packages if an API key is required
@@ -45,7 +45,7 @@ watermark           = ''                    ; Shown in a strip at the top of eve
 
 [MSG]				; Use this to put a general msg (maintenance etc.) on _every_ page. Ignored when "Text" is empty. Might be nested.
 Text                = ''
-CSS                 = 'font-size: large; font-weight: bold; border: 2px solid silver; padding: 5px 15px; margin: 15px 0; background-color: chocolate;'
+CSS                 = ''                    ; Deprecated: the message band is styled by the page design
 
 
 [LOGGING]
@@ -104,7 +104,7 @@ wait                = 1             ; If 1 wait for the user in an endless loop
 
 [TRAP]
 Folder              = '{home}../ServerData/Notifications/reports/'  ; Crash file, HTML report etc.; sub-folder of [NOTIFICATIONS]Folder
-Policy              = 1         ; Development only: 1=trap errors, 0=don't. In a runtime errors are always trapped. ¯1 counts as 1. General means "above" Rumba
+Policy              = 1         ; Development only: 1=trap errors, 0=don't. In a runtime errors are always trapped. ¯1 counts as 1. General means application level
 Rumba               = 1         ; This has an effect only in development. Rumba traps all errors in Runtime in any case.
 
 
@@ -121,4 +121,4 @@ Active              = 1                                ; 1=write notifications; 
 Folder              = '{home}../ServerData/Notifications/'  ; One file per period
 Period              = 'year'                           ; year, month, week or day: a new file is started each period
 Stem                = 'notifications'                  ; File names are <stem>-<period>.txt, for example notifications-2026.txt
-Domain              = '?'                              ; Names this server in the subject of every notification
+Domain              = '?'                              ; Names this server in the subject of every notification  *** MUST BE CHANGED ***
